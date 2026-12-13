@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Toggle Traffic Lights tool button: a three-lamp signal head. White-on-transparent to
+       match the other tool box icons. -->
+  <rect x="15.5" y="4.5" width="17" height="39" rx="6" stroke="#ffffff" stroke-width="3.5"/>
+  <circle cx="24" cy="13.5" r="3.6" fill="#ffffff"/>
+  <circle cx="24" cy="24" r="3.6" fill="#ffffff"/>
+  <circle cx="24" cy="34.5" r="3.6" fill="#ffffff"/>
+</svg>

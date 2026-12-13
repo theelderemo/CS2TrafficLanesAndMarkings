@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Priority Signs tool button: a yield triangle beside a priority diamond.
+       White-on-transparent to match the other tool box icons. -->
+  <path d="M4 12 H26 L15 32 Z" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M34 20 L45 31 L34 42 L23 31 Z" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

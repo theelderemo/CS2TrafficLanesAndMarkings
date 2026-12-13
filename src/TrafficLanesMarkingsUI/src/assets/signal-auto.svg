@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: click to give the junction back to the game's own cycle. Grey rim, letter A. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8f9aa8" stroke-width="3"/>
+  <path d="M15 36 L24 12 L33 36 M18.5 28 H29.5" stroke="#f0fbff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

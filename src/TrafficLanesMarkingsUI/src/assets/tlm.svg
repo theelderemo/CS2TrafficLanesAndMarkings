@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- TrafficLanesMarkings main toolbar icon: a road seen from above, two solid edge lines
+       and a dashed centre line. White-on-transparent to match the vanilla CS2
+       floating-button icon language (game tints it via CSS). -->
+  <path d="M10 6 V42" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M38 6 V42" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M24 7.5 V40.5" stroke="#ffffff" stroke-width="4.5"
+        stroke-linecap="round" stroke-dasharray="7.5 6.5"/>
+</svg>

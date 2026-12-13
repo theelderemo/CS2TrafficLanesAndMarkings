@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: lane changing while going straight on, allowed by the player. Green rim. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#5fd38a" stroke-width="3"/>
+  <path d="M17 37 V11 M31 37 V11" stroke="#f0fbff" stroke-opacity="0.35" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 33 C17 24 31 24 31 15 M26.5 17.5 L31 13 L35.5 17.5" stroke="#5fd38a" stroke-opacity="1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

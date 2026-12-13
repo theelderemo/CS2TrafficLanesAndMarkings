@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Manual Traffic Lights tool button: a signal head and a switch lever. White-on-transparent
+       to match the other tool box icons. -->
+  <rect x="7.5" y="4.5" width="15" height="39" rx="5.5" stroke="#ffffff" stroke-width="3.5"/>
+  <circle cx="15" cy="13.5" r="3.2" fill="#ffffff"/>
+  <circle cx="15" cy="24" r="3.2" fill="#ffffff"/>
+  <circle cx="15" cy="34.5" r="3.2" fill="#ffffff"/>
+  <path d="M34 38 V22 M34 22 L42 12" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="34" cy="38" r="4.5" fill="#ffffff"/>
+</svg>

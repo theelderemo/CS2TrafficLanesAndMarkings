@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: yield sign placed by the player, as North America shows it: a red triangle, point down, with a white centre. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#e95f4a" stroke-width="3"/>
+  <path d="M9 12.5 H39 L24 39 Z" fill="#e23b2a" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18.5 18.5 H29.5 L24 28.5 Z" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: pedestrian crossing present, as the game built it. Grey rim = untouched. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.88" stroke="#8a949e" stroke-width="3"/>
+  <path d="M13 14 V34 M20.3 14 V34 M27.7 14 V34 M35 14 V34" stroke="#f0fbff" stroke-width="4.2"/>
+</svg>

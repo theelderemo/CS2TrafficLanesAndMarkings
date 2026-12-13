@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Vehicle Restrictions tool button: a truck inside a prohibition ring.
+       White-on-transparent to match the other tool box icons. -->
+  <circle cx="24" cy="24" r="19" stroke="#ffffff" stroke-width="3.5"/>
+  <path d="M12 18 H25 V30 H12 Z" fill="#ffffff"/>
+  <path d="M26.5 22 H31 L35 26 V30 H26.5 Z" fill="#ffffff"/>
+  <path d="M11 37 L37 11" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>

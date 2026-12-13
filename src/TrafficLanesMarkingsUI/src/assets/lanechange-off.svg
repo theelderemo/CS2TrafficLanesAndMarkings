@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: no lane changing while going straight on. Grey rim, two separate lanes. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8f9aa8" stroke-width="3"/>
+  <path d="M17 37 V11 M31 37 V11" stroke="#f0fbff" stroke-opacity="0.5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 16 L17 10 L22 16 M26 16 L31 10 L36 16" stroke="#f0fbff" stroke-opacity="0.5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

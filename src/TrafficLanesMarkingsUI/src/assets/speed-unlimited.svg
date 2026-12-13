@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: no speed limit, set by the player. White disc with diagonal bars. -->
+  <circle cx="24" cy="24" r="20.5" fill="#ffffff" stroke="#20252d" stroke-width="3"/>
+  <path d="M13 31 L31 13 M15.5 33.5 L33.5 15.5 M18 36 L36 18" stroke="#20252d" stroke-width="2" stroke-linecap="round"/>
+</svg>

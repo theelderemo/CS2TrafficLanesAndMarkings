@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Manual/Timed Traffic Lights: light for turning right, green: go. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8bdb46" stroke-width="3"/>
+  <path d="M18 37 V26 C18 20 21 17 27 17 H36 M30 11 L36 17 L30 23" stroke="#8bdb46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

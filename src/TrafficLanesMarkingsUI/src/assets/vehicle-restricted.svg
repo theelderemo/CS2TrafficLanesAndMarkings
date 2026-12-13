@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: this road has vehicle restrictions. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#e5484d" stroke-width="3"/>
+  <path d="M13 30 L15.5 23.5 Q16.5 21 19 21 H29 Q31.5 21 32.5 23.5 L35 30 V33 H13 Z" fill="#ffffff" fill-opacity="0.75"/>
+  <path d="M11 37 L37 11" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: cars and motorbikes may use this lane group. Grey rim. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8f9aa8" stroke-width="3"/>
+  <path d="M12 29 L14.5 22.5 Q15.5 20 18 20 H30 Q32.5 20 33.5 22.5 L36 29 V33 H12 Z" fill="#ffffff"/>
+  <circle cx="17.5" cy="33" r="2.8" fill="#141a24"/>
+  <circle cx="30.5" cy="33" r="2.8" fill="#141a24"/>
+</svg>

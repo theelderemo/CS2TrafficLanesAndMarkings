@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Lane Connectors tool button: one incoming lane marker at the bottom, connected by
+       curves to two outgoing lane markers at the top. White-on-transparent to match the
+       other tool box icons. -->
+  <path d="M24 36 C24 26 12 24 12 13 M24 36 C24 26 36 24 36 13"
+        stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="39" r="5" fill="#ffffff"/>
+  <circle cx="12" cy="9.5" r="4.5" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="36" cy="9.5" r="4.5" stroke="#ffffff" stroke-width="3"/>
+</svg>

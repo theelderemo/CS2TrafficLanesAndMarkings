@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: pedestrian crossing added by the player. Green rim and a plus badge. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8bdb46" stroke-width="3"/>
+  <path d="M11 14 V34 M18.3 14 V34 M25.7 14 V34 M33 14 V34" stroke="#f0fbff" stroke-width="4.2"/>
+  <circle cx="35.5" cy="33.5" r="7.5" fill="#8bdb46"/>
+  <path d="M35.5 29.5 V37.5 M31.5 33.5 H39.5" stroke="#141a24" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

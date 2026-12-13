@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: U-turn allowed by the player. Green rim. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#5fd38a" stroke-width="3"/>
+  <path d="M31 36 V20 C31 10 15 10 15 20 V30 M10 25 L15 31 L20 25" stroke="#f0fbff" stroke-opacity="1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

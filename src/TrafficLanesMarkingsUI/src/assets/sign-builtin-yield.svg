@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: the game makes this approach yield; no sign of the player's. Grey rim. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#8f9aa8" stroke-width="3"/>
+  <path d="M12 15 H36 L24 36 Z" fill="#f0fbff" fill-opacity="0.25" stroke="#f0fbff" stroke-opacity="0.6" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

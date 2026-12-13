@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- World icon: priority sign placed by the player. Yellow diamond. -->
+  <circle cx="24" cy="24" r="21.5" fill="#141a24" fill-opacity="0.92" stroke="#f2c230" stroke-width="3"/>
+  <path d="M24 9 L39 24 L24 39 L9 24 Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M24 15 L33 24 L24 33 L15 24 Z" fill="#f2c230"/>
+</svg>

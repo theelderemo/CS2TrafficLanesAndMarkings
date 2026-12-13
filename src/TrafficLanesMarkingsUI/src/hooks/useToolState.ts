@@ -1,0 +1,317 @@
+import { useMemo } from "react";
+import { bindValue, useValue, trigger } from "cs2/api";
+import { BINDING_GROUP } from "../bindingGroup";
+
+// Mirrors PanelStateVM published by the C# `TLMUISystem`. The binding is typed
+// through GenericUIWriter, so field names are the contract. C# pushes a new object only when
+// a hash of the marking buffers changes. Screen-space popover anchors travel on a separate
+// per-frame binding (positionRegistry.ts).
+
+export interface SegmentVM {
+  lineIndex: number;
+  segmentIndex: number;   // dense per-line index in buffer order, hidden segments included
+  tStart: number;
+  tEnd: number;
+  visible: boolean;
+  // Starts as the line's style; the user can override single segments in the popover.
+  style: number;
+  lengthM: number;        // arc length in metres along the segment's Bezier
+}
+
+export interface LineVM {
+  lineIndex: number;
+  style: number;          // MarkingStyle enum value
+  // Curvature in integer percent: 0 is a straight chord, 50 the default arc (pull factor
+  // 0.4), 100 the roundest (pull factor 0.8).
+  curv: number;
+  segments: SegmentVM[];
+}
+
+// A closed polygon area on the selected node. Lines crossing the area cut it into pieces;
+// pieceCount and visiblePieces count those.
+export interface AreaVM {
+  areaIndex: number;
+  styleId: number;        // index into the C# kStyleSurfaceNames catalogue
+  visible: boolean;
+  vertexCount: number;
+  pieceCount: number;
+  visiblePieces: number;
+  // MarkingFillKind (FILL_KIND): a surface of styleId, or stripes, grid or chevron painted
+  // with lines of fillLineStyle at fillAngle degrees and fillSpacing metres.
+  fillKind: number;
+  fillAngle: number;
+  fillSpacing: number;
+  fillLineStyle: number;
+}
+
+// Mirrors C# MarkingFillKind.
+export const FILL_KIND = {
+  Surface: 0,
+  Stripes: 1,
+  Grid: 2,
+  Chevron: 3,
+} as const;
+
+// One road entering the selected junction, in the C# ConnectedEdge order.
+export interface ApproachVM {
+  approachIndex: number;
+  hideCrosswalk: boolean;
+}
+
+// One of the game's lines along the selected road, left to right. Mirrors RoadLineVM.
+export interface RoadLineVM {
+  rowIndex: number;
+  // ROAD_LINE.Game, ROAD_LINE.Hidden, or the MarkingStyle value it is painted with.
+  choice: number;
+  // Something is painted along it now.
+  painted: boolean;
+}
+
+// Choices for a road line besides a MarkingStyle value; mirror kRoadLineGame / kRoadLineHidden
+// in TLMUISystem.MarkingRoads.cs.
+export const ROAD_LINE = {
+  Game: -1,
+  Hidden: -2,
+} as const;
+
+// Mirrors C# MarkingAutoMode.
+export const AUTO_MODE = {
+  Automatic: 0,
+  Manual: 1,
+} as const;
+
+// Mirrors MarkingNodeToolSystem.State.
+export const TOOL_STATE = {
+  Default: 0,
+  NodeSelected: 1,
+  SourceSelected: 2,
+  AreaSelecting: 3,
+} as const;
+
+export interface ToolStateVM {
+  isActive: boolean;
+  // TOOL_STATE value. In AreaSelecting the panel shows the contour progress and a cancel
+  // button.
+  toolState: number;
+  // Vertices collected so far in the area contour being drawn (AreaSelecting only).
+  areaVertexCount: number;
+  // Fill style for the next area the user closes (cycled by U or set in the panel).
+  currentAreaStyle: number;
+  selectedNodeIndex: number; // -1 when no node is selected
+  currentStyle: number;    // style for the next line drawn
+  // Line the user clicked in the world (near its Bezier, not on a dot). lastClickedTick is
+  // bumped on every click, even on the same line, and the panel expands the matching row
+  // when it changes.
+  lastClickedLine: number;
+  lastClickedTick: number;
+  // Line under the cursor in the world, -1 for none. The panel highlights its row, the
+  // counterpart of cmdSetHoveredLine.
+  hoveredLineInGame: number;
+  // Area whose piece is under the cursor in the world. Lines and dots win when both match.
+  hoveredAreaInGame: number;
+  // The selected node carries MarkingOverride{All}: its vanilla markings are hidden
+  // regardless of user lines.
+  vanillaHidden: boolean;
+  lines: LineVM[];
+  areas: AreaVM[];
+  // Markings from traffic rules: the junction's AUTO_MODE and the city-wide option.
+  autoMode: number;
+  autoGlobalOn: boolean;
+  approaches: ApproachVM[];
+  // The dot picked as the start of a line (SourceSelected) and its sideways offset.
+  hasSourceDot: boolean;
+  sourceDotOffsetM: number;
+  // A selected road instead of a junction (-1 = none; selectedNodeIndex then holds the same
+  // edge, the owner of its lines and areas), the game's lines along it, whether anything is
+  // set on it, and the result of the last Shift+click along the stretch.
+  selectedEdgeIndex: number;
+  roadLines: RoadLineVM[];
+  roadHasSettings: boolean;
+  stretchApplied: number;
+  stretchSkipped: number;
+  stretchTick: number;
+}
+
+const EMPTY: ToolStateVM = {
+  isActive: false,
+  toolState: 0,
+  areaVertexCount: 0,
+  currentAreaStyle: 0,
+  selectedNodeIndex: -1,
+  currentStyle: 0,
+  lastClickedLine: -1,
+  lastClickedTick: 0,
+  hoveredLineInGame: -1,
+  hoveredAreaInGame: -1,
+  vanillaHidden: false,
+  lines: [],
+  areas: [],
+  autoMode: 0,
+  autoGlobalOn: true,
+  approaches: [],
+  hasSourceDot: false,
+  sourceDotOffsetM: 0,
+  selectedEdgeIndex: -1,
+  roadLines: [],
+  roadHasSettings: false,
+  stretchApplied: 0,
+  stretchSkipped: 0,
+  stretchTick: 0,
+};
+
+const STATE_BINDING = bindValue<ToolStateVM>(BINDING_GROUP, "GetPanelState", EMPTY);
+
+// GenericUIWriter always writes every field and C# initialises the arrays, so only a null or
+// undefined push needs guarding.
+const normalizeToolState = (state: ToolStateVM | null | undefined): ToolStateVM =>
+  state
+    ? {
+        ...state,
+        lines: Array.isArray(state.lines) ? state.lines : [],
+        areas: Array.isArray(state.areas) ? state.areas : [],
+        approaches: Array.isArray(state.approaches) ? state.approaches : [],
+        roadLines: Array.isArray(state.roadLines) ? state.roadLines : [],
+      }
+    : EMPTY;
+
+// useValue returns the same object until C# pushes a new one, so memoizing on it keeps the
+// result stable between pushes.
+export const useToolState = (): ToolStateVM => {
+  const state = useValue(STATE_BINDING);
+  return useMemo(() => normalizeToolState(state), [state]);
+};
+
+// Commands to C#.
+
+export const cmdToggleSegment = (lineIndex: number, segmentIndex: number) => {
+  trigger(BINDING_GROUP, "ToggleSegment", lineIndex, segmentIndex);
+};
+
+export const cmdSetLineStyle = (lineIndex: number, style: number) => {
+  trigger(BINDING_GROUP, "SetLineStyle", lineIndex, style);
+};
+
+// Per-segment style override; the line's own style stays unchanged.
+export const cmdSetSegmentStyle = (lineIndex: number, segmentIndex: number, style: number) => {
+  trigger(BINDING_GROUP, "SetSegmentStyle", lineIndex, segmentIndex, style);
+};
+
+export const cmdDeleteLine = (lineIndex: number) => {
+  trigger(BINDING_GROUP, "DeleteLine", lineIndex);
+};
+
+// percent is 0..100; C# maps it onto the Bezier pull factor range 0..0.8.
+export const cmdSetLineCurvature = (lineIndex: number, percent: number) => {
+  trigger(BINDING_GROUP, "SetLineCurvature", lineIndex, percent);
+};
+
+// Toggles the "hide vanilla markings" override on the selected node or road. Works with no
+// lines drawn. On a road, Shift held applies the new state along the stretch.
+export const cmdToggleVanillaMarkings = () => {
+  trigger(BINDING_GROUP, "ToggleVanillaMarkings");
+};
+
+// Style for the next line drawn; the panel counterpart of the Y hotkey.
+export const cmdSetCurrentStyle = (style: number) => {
+  trigger(BINDING_GROUP, "SetCurrentStyle", style);
+};
+
+// Fill style for the next area closed; the panel counterpart of the U hotkey.
+export const cmdSetCurrentAreaStyle = (styleId: number) => {
+  trigger(BINDING_GROUP, "SetCurrentAreaStyle", styleId);
+};
+
+// Switches between line drawing (NodeSelected) and area drawing (AreaSelecting), like the
+// A hotkey. Leaving area mode drops an unfinished contour.
+export const cmdToggleAreaMode = () => {
+  trigger(BINDING_GROUP, "ToggleAreaMode");
+};
+
+export const cmdSetAreaStyle = (areaIndex: number, styleId: number) => {
+  trigger(BINDING_GROUP, "SetAreaStyle", areaIndex, styleId);
+};
+
+export const cmdToggleAreaVisible = (areaIndex: number) => {
+  trigger(BINDING_GROUP, "ToggleAreaVisible", areaIndex);
+};
+
+// The area's pieces and vanilla Area entities go away on the next tick.
+export const cmdDeleteArea = (areaIndex: number) => {
+  trigger(BINDING_GROUP, "DeleteArea", areaIndex);
+};
+
+// Removes all lines and areas from the selected node and clears the vanilla-hide override; on
+// a selected road, gives every line back to the game.
+export const cmdResetNode = () => {
+  trigger(BINDING_GROUP, "ResetNode");
+};
+
+// Line row hovered in the panel; MarkingOverlaySystem draws that line thicker and brighter
+// on the road. Pass -1 on leave.
+export const cmdSetHoveredLine = (lineIndex: number) => {
+  trigger(BINDING_GROUP, "SetHoveredLine", lineIndex);
+};
+
+// Like cmdSetHoveredLine, but highlights a single segment. Pass (-1, -1) on leave.
+export const cmdSetHoveredSegment = (lineIndex: number, segmentIndex: number) => {
+  trigger(BINDING_GROUP, "SetHoveredSegment", lineIndex, segmentIndex);
+};
+
+// Area counterpart of cmdSetHoveredLine: the overlay outlines every piece of the area.
+export const cmdSetHoveredArea = (areaIndex: number) => {
+  trigger(BINDING_GROUP, "SetHoveredArea", areaIndex);
+};
+
+// Passes the row's own index, and C# clears the hover only if that index still holds it:
+// cohtml can deliver the next row's mouseenter before this row's mouseleave.
+export const cmdClearHoveredArea = (areaIndex: number) => {
+  trigger(BINDING_GROUP, "ClearHoveredArea", areaIndex);
+};
+
+// Automatic (AUTO_MODE.Automatic) or manual markings from traffic rules on the selected junction.
+export const cmdSetAutoMode = (mode: number) => {
+  trigger(BINDING_GROUP, "SetAutoMode", mode);
+};
+
+// Hides or shows the game's crosswalk paint across one road of the selected junction.
+export const cmdToggleApproachCrosswalk = (approachIndex: number) => {
+  trigger(BINDING_GROUP, "ToggleApproachCrosswalk", approachIndex);
+};
+
+// Approach row hovered in the panel; the overlay draws that road's edge. Pass -1 on leave.
+export const cmdSetHoveredApproach = (approachIndex: number) => {
+  trigger(BINDING_GROUP, "SetHoveredApproach", approachIndex);
+};
+
+// Sideways offset of the picked dot, in centimetres.
+export const cmdSetSourceDotOffset = (centimetres: number) => {
+  trigger(BINDING_GROUP, "SetSourceDotOffset", centimetres);
+};
+
+export const cmdSetAreaFillKind = (areaIndex: number, kind: number) => {
+  trigger(BINDING_GROUP, "SetAreaFillKind", areaIndex, kind);
+};
+
+export const cmdSetAreaFillAngle = (areaIndex: number, degrees: number) => {
+  trigger(BINDING_GROUP, "SetAreaFillAngle", areaIndex, degrees);
+};
+
+// Spacing in decimetres.
+export const cmdSetAreaFillSpacing = (areaIndex: number, decimetres: number) => {
+  trigger(BINDING_GROUP, "SetAreaFillSpacing", areaIndex, decimetres);
+};
+
+export const cmdSetAreaFillLineStyle = (areaIndex: number, style: number) => {
+  trigger(BINDING_GROUP, "SetAreaFillLineStyle", areaIndex, style);
+};
+
+// One of the selected road's lines: ROAD_LINE.Game, ROAD_LINE.Hidden or a MarkingStyle value.
+// C# reads Shift itself: held, the same line changes along the stretch.
+export const cmdSetRoadLine = (rowIndex: number, choice: number) => {
+  trigger(BINDING_GROUP, "SetRoadLine", rowIndex, choice);
+};
+
+// Road line row hovered in the panel; the overlay draws that line. Pass -1 on leave.
+export const cmdSetHoveredRoadLine = (rowIndex: number) => {
+  trigger(BINDING_GROUP, "SetHoveredRoadLine", rowIndex);
+};

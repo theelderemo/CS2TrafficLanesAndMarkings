@@ -1,0 +1,91 @@
+﻿<Publish>
+	<!--Id must be set in order to update existed mod. it is not required for publishing mod for the first time-->
+	<ModId Value="" />
+	<!--Name of the mod to display to players-->
+	<DisplayName Value="Traffic, Lanes &amp; Markings" />
+	<!--Short description of the mod-->
+	<ShortDescription Value="Road-marking editor for intersections plus automatic edge and parking markings. Traffic and lane tools are planned." />
+	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
+	<LongDescription>
+# Traffic, Lanes &amp; Markings (TLM)
+
+One mod for traffic rules, lane control and road markings. This first release ships the road-marking half: a marking editor for intersections plus automatic lane markings for ordinary town roads. The traffic tools are planned.
+
+TLM is based on Town Road Lane by mxerf and continues it as a separate mod.
+
+[Screenshots Coming]
+
+## Marking editor
+Click any intersection and draw your own markings:
+- **Lines** between anchor dots: solid, dashed (short / normal / long), double solid, a vanilla yellow set (solid / dashed / double / solid + dashed), G87 white or yellow styles, and a curb line, with adjustable curvature and per-segment visibility. Dots sit on every lane boundary, on the carriageway edge (including past parking lanes), and in a second "setback" row 8 m before the junction, for the solid no-lane-change stretch in front of the stop line.
+- **Area fills** over any polygon you outline. Points snap to lane endpoints, kerb corners and line crossings, and edges follow line curvature. Junction box (yellow box / waffle), white or yellow hatching, green bike lane, red bus lane, concrete, grass, sand, pavement, tiles, asphalt patch (needs the separate "G87 Vanilla Asphalt Pavement" mod).
+- **Hide vanilla markings** per intersection to start from a clean slate.
+- **Pin favourite styles**: star any entry in a style dropdown to keep it at the top of every list.
+- In-game panel and hotkeys: **Ctrl+M** toggle tool, **Y** cycle line style, **A** area mode, **U** cycle area fill.
+
+## Automatic markings
+Ordinary city roads with 3 m lanes get proper edge lane markings, the same way highways do, so parking, sidewalks and stops react correctly. Parking lane markings included. In North American-theme cities, one-way and divided roads (highways included) also get the US-style yellow line along the left, median-side edge. This is optional and on by default; European themes are unaffected.
+
+## Known limitations
+- **The mod is visual only for now.** Markings do not affect how vehicles drive. Until TLM's own traffic tools exist, use the Traffic mod (by krzychu124) to change real lane behaviour, then draw your markings to match. The two mods don't sync automatically.
+- **Do not enable TLM together with the original Town Road Lane.** Both replace the same game system. If TLM finds the original installed, it shows a warning and switches itself off for that session.
+- **Saves from the original Town Road Lane are not migrated.** Markings drawn with the original do not carry over.
+- **Everything snaps to anchor dots, by design.** The dots sit on real road geometry, which is why markings land exactly on the lanes in a few clicks. There is no freehand placement.
+- Nearly-tangent line contacts (well under ~8°) are treated as a graze, not a crossing. No anchor dot appears at such touch points.
+- Stretched junction connections (highway ramps, merges and other junctions where the road/junction boundary is not perpendicular to the road) can misplace the anchor dots relative to the painted lines. Fix: normalize the junction with the Node Controller mod. The setback dot row 8 m before the junction also stays usable.
+- Area fill edges curve along a line only when that line was drawn with this mod. The game's own markings are not traced.
+- After moving or reshaping a road with Move It, line markings adapt to the new geometry, but area fills may not. Delete and redraw them.
+
+## How it works
+- The mod replaces the game's lane-marking generator (SecondaryLaneSystem) with a copy that adds its features; vehicles and traffic lanes are untouched. Mods that patch or replace the same system conflict with it; mods that add markings as their own decals or net-lanes (such as the G87 packs) do not.
+- AI tools (Claude) are among the tools used to develop the mod. Full source on GitHub.
+
+## Requirements
+The G87 marking packs and the [G87] Vanilla Curb pack ship as dependencies and install automatically. They supply the line styles, area fills and the curb texture. Thanks to G87 for the assets.
+
+## Credits
+Based on Town Road Lane by mxerf (GPL-3.0).
+	</LongDescription>
+	<!--Thumbnail-->
+	<Thumbnail Value="Properties/Thumbnail.jpg" />
+	<!--Screenshot, can be set multiple times-->
+	<!-- Screenshot filenames carry a content hash: the PDX CDN caches by name, so re-publishing
+	     under a reused name can serve the stale image. New content = new name, always fresh. -->
+	<!-- No screenshots yet: the original mod's captures were removed. Add new ones as
+	     <Screenshot Value="Properties/Screenshots/<name>_<hash>.jpg" /> and drop the
+	     "[Screenshots Coming]" line from LongDescription. -->
+	<!--Tag, can be set multiple times-->
+	<Tag Value="Code Mod" />
+	<!--Link to the forum post where the mod can be discussed-->
+	<ForumLink Value="" />
+	<!--Version of the mod-->
+	<ModVersion Value="1.0.0" />
+	<!--Recommended version of the base game to use the mod-->
+	<GameVersion Value="1.7.*" />
+	<!--Dependency for the mod, can be set multiple times.
+	    The G87 packs supply the render prefabs our styles reference:
+	    97828 = [G87] Road Markings (includes UK Set)  - line styles, junction box, bike/bus fills
+	    98624 = [G87] Road Markings: Stripes and Chevrons - stripe area fills
+	    99062 = [G87] Vanilla Curb - the Curb line style's netlane mesh (<1 MB)
+	    The mod degrades gracefully without them (vanilla/concrete fallbacks), but the styles
+	    need them, so they ship as hard deps for install-and-it-works.-->
+	<Dependency Id="97828" />
+	<Dependency Id="98624" />
+	<Dependency Id="99062" />
+	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture"-->
+	<RequiredDLC Value="" />
+	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
+	<ChangeLog>
+# 1.0.0
+
+First release of Traffic, Lanes &amp; Markings, based on Town Road Lane 2.5.0 by mxerf.
+
+- New mod identity: name, settings file, log file and UI module.
+- Targets Cities: Skylines II 1.7.0f1.
+- Warns and switches itself off when the original Town Road Lane is also installed.
+- Does not read saves made with the original mod.
+- English only; the Russian locale was removed.
+	</ChangeLog>
+	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
+	<ExternalLink Type="github" Url="https://github.com/theelderemo/TrafficLanesMarkings" />
+</Publish>

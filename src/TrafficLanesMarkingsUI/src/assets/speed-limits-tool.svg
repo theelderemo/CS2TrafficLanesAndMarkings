@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Speed Limits tool button: a round speed sign with a gauge needle.
+       White-on-transparent to match the other tool box icons. -->
+  <circle cx="24" cy="24" r="18" stroke="#ffffff" stroke-width="3.5"/>
+  <path d="M24 26 L33 15" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="24" cy="26" r="3" fill="#ffffff"/>
+  <path d="M13 32 A13 13 0 0 1 14 19" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>
