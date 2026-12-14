@@ -624,20 +624,23 @@ export const HintKey = styled.span`
   font-variant-numeric: tabular-nums;
 `;
 
-export const Btn = styled.button<{ $danger?: boolean; $full?: boolean }>`
+// $armed: waiting for the second press of a two-press action; $disabled: nothing to do now
+// (both as TlBtn in traffic-lights-panel.styles.ts).
+export const Btn = styled.button<{ $danger?: boolean; $full?: boolean; $armed?: boolean; $disabled?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
   // Filled, not ghost — outline-only buttons read as wireframes next to the
   // game's own (filled) buttons.
-  background: ${T.colorBtnBg};
+  background: ${(p) => (p.$armed ? T.colorDangerSoft : T.colorBtnBg)};
   // Explicit colour: cohtml cannot parse color inherit and falls back to black text.
   color: ${(p) => (p.$danger ? T.colorDanger : T.colorTextPrimary)};
-  border: 1rem solid ${T.colorBorderSoft};
+  border: 1rem solid ${(p) => (p.$armed ? T.colorDanger : T.colorBorderSoft)};
   border-radius: ${T.radiusSm};
   padding: ${T.space1} ${T.space2};
   font-size: ${T.fontSizeSm};
-  cursor: pointer;
+  opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
+  cursor: ${(p) => (p.$disabled ? "default" : "pointer")};
   pointer-events: auto;
   ${(p) => p.$full && "width: 100%; margin-top: " + T.space2 + ";"}
   transition: background ${T.transitionFast}, border-color ${T.transitionFast}, color ${T.transitionFast};
@@ -655,7 +658,7 @@ export const Btn = styled.button<{ $danger?: boolean; $full?: boolean }>`
   }
 
   &:hover {
-    background: ${(p) => (p.$danger ? T.colorDangerSoft : T.colorBtnBgHover)};
-    border-color: ${(p) => (p.$danger ? T.colorDanger : T.colorBorderMid)};
+    background: ${(p) => (p.$danger || p.$armed ? T.colorDangerSoft : p.$disabled ? T.colorBtnBg : T.colorBtnBgHover)};
+    border-color: ${(p) => (p.$danger || p.$armed ? T.colorDanger : p.$disabled ? T.colorBorderSoft : T.colorBorderMid)};
   }
 `;

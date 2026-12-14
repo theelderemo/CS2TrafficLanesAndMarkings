@@ -262,6 +262,17 @@ namespace TrafficLanesMarkings.Systems.UI
         public int stretchApplied;
         public int stretchSkipped;
         public int stretchTick;
+        // Copy and paste of a junction's markings: what the buttons can do now, whether Paste
+        // waits for its second press, and the result of the last paste or rotate on this
+        // junction (pasteShown false: there is none to show).
+        public bool canCopyMarkings;
+        public bool canPasteMarkings;
+        public bool pasteArmed;
+        public bool canRotateMarkings;
+        public bool pasteShown;
+        public int pasteApplied;
+        public int pasteSkipped;
+        public int pasteTick;
     }
 
     public class RoadLineVM

@@ -130,6 +130,17 @@ export interface ToolStateVM {
   stretchApplied: number;
   stretchSkipped: number;
   stretchTick: number;
+  // Copy and paste of a junction's markings: what the buttons can do now, whether Paste waits
+  // for its second press (the junction already has markings), and the result of the last
+  // paste or rotate on this junction (pasteShown false: none to show).
+  canCopyMarkings: boolean;
+  canPasteMarkings: boolean;
+  pasteArmed: boolean;
+  canRotateMarkings: boolean;
+  pasteShown: boolean;
+  pasteApplied: number;
+  pasteSkipped: number;
+  pasteTick: number;
 }
 
 const EMPTY: ToolStateVM = {
@@ -157,6 +168,14 @@ const EMPTY: ToolStateVM = {
   stretchApplied: 0,
   stretchSkipped: 0,
   stretchTick: 0,
+  canCopyMarkings: false,
+  canPasteMarkings: false,
+  pasteArmed: false,
+  canRotateMarkings: false,
+  pasteShown: false,
+  pasteApplied: 0,
+  pasteSkipped: 0,
+  pasteTick: 0,
 };
 
 const STATE_BINDING = bindValue<ToolStateVM>(BINDING_GROUP, "GetPanelState", EMPTY);
@@ -314,4 +333,21 @@ export const cmdSetRoadLine = (rowIndex: number, choice: number) => {
 // Road line row hovered in the panel; the overlay draws that line. Pass -1 on leave.
 export const cmdSetHoveredRoadLine = (rowIndex: number) => {
   trigger(BINDING_GROUP, "SetHoveredRoadLine", rowIndex);
+};
+
+// Copies the selected junction's lines, fills, dot offsets and vanilla-markings switch; the
+// panel counterpart of the copy hotkey. Kept by C# for the session.
+export const cmdCopyMarkings = () => {
+  trigger(BINDING_GROUP, "CopyMarkings");
+};
+
+// Replaces the selected junction's markings with the copied ones; the panel counterpart of
+// the paste hotkey. C# holds the two-press confirm (pasteArmed), so button and key share it.
+export const cmdPasteMarkings = () => {
+  trigger(BINDING_GROUP, "PasteMarkings");
+};
+
+// Moves the pasted markings to the next road round the junction: +1 clockwise, -1 the other way.
+export const cmdRotateMarkings = (direction: number) => {
+  trigger(BINDING_GROUP, "RotateMarkings", direction);
 };

@@ -110,6 +110,7 @@ namespace TrafficLanesMarkings.Systems.UI
             CreateTrigger<int>("ClearHoveredArea", OnClearHoveredArea);
             CreateMarkingRuleBindings();
             CreateMarkingRoadBindings();
+            CreateMarkingClipboardBindings();
 
             log.Info("TLMUISystem: bindings registered");
         }
@@ -145,6 +146,7 @@ namespace TrafficLanesMarkings.Systems.UI
             Entity node = isActive ? _tool.SelectedNode : Entity.Null;
             Entity edge = isActive ? _tool.SelectedEdge : Entity.Null;
             RefreshRoadRows(edge);
+            RefreshMarkingClipboard();
 
             ulong hash = HashPanelState(isActive, node, edge);
             if (hash != _lastStateHash)
@@ -180,6 +182,7 @@ namespace TrafficLanesMarkings.Systems.UI
             h.Add(_tool.HoveredAreaInGame);
             HashMarkingRules(ref h, node);
             HashRoad(ref h, edge);
+            HashMarkingClipboard(ref h, isActive);
 
             if (node != Entity.Null && EntityManager.HasBuffer<MarkingLine>(node))
             {
@@ -255,6 +258,7 @@ namespace TrafficLanesMarkings.Systems.UI
             };
             FillMarkingRules(vm, node);
             FillRoad(vm, edge);
+            FillMarkingClipboard(vm, isActive);
 
             if (node != Entity.Null && EntityManager.HasBuffer<MarkingLine>(node))
             {

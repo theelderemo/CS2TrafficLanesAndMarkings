@@ -149,6 +149,8 @@ namespace TrafficLanesMarkings.Systems.Tool
                 _cycleStyleAction = Mod.Settings.GetAction(TLMSetting.CycleMarkingStyle);
                 _enterAreaAction = Mod.Settings.GetAction(TLMSetting.EnterAreaMode);
                 _cycleAreaStyleAction = Mod.Settings.GetAction(TLMSetting.CycleAreaStyle);
+                _copyAction = Mod.Settings.GetAction(TLMSetting.CopyMarkings);
+                _pasteAction = Mod.Settings.GetAction(TLMSetting.PasteMarkings);
             }
             CreateZoomBarrier();
             log.Info($"MarkingNodeToolSystem: OnCreate — toolID='{toolID}' registered with ToolSystem.tools (count={m_ToolSystem.tools.Count}), cycleStyleAction={(_cycleStyleAction != null ? "OK" : "NULL")}, enterAreaAction={(_enterAreaAction != null ? "OK" : "NULL")}, cycleAreaStyleAction={(_cycleAreaStyleAction != null ? "OK" : "NULL")}");
@@ -175,6 +177,8 @@ namespace TrafficLanesMarkings.Systems.Tool
             if (_cycleStyleAction != null) _cycleStyleAction.shouldBeEnabled = enabled;
             if (_enterAreaAction != null) _enterAreaAction.shouldBeEnabled = enabled;
             if (_cycleAreaStyleAction != null) _cycleAreaStyleAction.shouldBeEnabled = enabled;
+            if (_copyAction != null) _copyAction.shouldBeEnabled = enabled;
+            if (_pasteAction != null) _pasteAction.shouldBeEnabled = enabled;
         }
 
         private void ResetSelection()
@@ -193,6 +197,7 @@ namespace TrafficLanesMarkings.Systems.Tool
             _lastClickedLine = -1; // so a new selection doesn't expand a stale panel row
             _lastClickedTick++;
             _hoveredLineInGame = -1;
+            ForgetPaste();
         }
 
         /// <summary>Hover tests and the tool's own hotkeys. The base class handles cancel and
@@ -218,6 +223,7 @@ namespace TrafficLanesMarkings.Systems.Tool
 
             LogHoverChange();
             UpdatePointOffsetInput();
+            UpdateClipboardInput();
 
             // Works in any state; affects only lines created afterwards.
             if (_cycleStyleAction != null && _cycleStyleAction.WasPerformedThisFrame())
@@ -376,6 +382,7 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             _selectedEdge = Entity.Null;
             _hoveredEdge = Entity.Null;
+            if (node != _selectedNode) ForgetPaste();
             _selectedNode = node;
             // Logs a per-edge, per-lane breakdown, to debug missing endpoints from a user's log.
             // Runs only on node click.

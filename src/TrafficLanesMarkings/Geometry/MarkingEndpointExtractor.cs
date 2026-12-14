@@ -139,7 +139,7 @@ namespace TrafficLanesMarkings.Geometry
         // gapIndex base for endpoints from non-Road lanes (parking bays). Saved lines and area
         // anchors are identified by (edge, gapIndex), so adding these to the main 0..N range
         // would renumber them.
-        private const int kExtendedGapBase = 1000;
+        public const int kExtendedGapBase = 1000;
 
         // Extended endpoints laterally closer than this to an emitted one are dropped, e.g. a
         // parking lane's inner edge that coincides with the outer car-lane kerb.
@@ -150,7 +150,7 @@ namespace TrafficLanesMarkings.Geometry
         // solid stretch of a lane divider before the stop line, and as a usable row behind the
         // deformed cap of junctions stretched with Node Controller. gapIndex = kSetbackGapBase +
         // main gap.
-        private const int kSetbackGapBase = 2000;
+        public const int kSetbackGapBase = 2000;
         private const float kSetbackDistanceM = 8f;
 
         /// <summary>

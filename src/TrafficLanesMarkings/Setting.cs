@@ -43,6 +43,8 @@ namespace TrafficLanesMarkings
     [SettingsUIKeyboardAction(CycleMarkingStyle, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(EnterAreaMode, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(CycleAreaStyle, Usages.kToolUsage)]
+    [SettingsUIKeyboardAction(CopyMarkings, Usages.kToolUsage)]
+    [SettingsUIKeyboardAction(PasteMarkings, Usages.kToolUsage)]
     // The class name must be unique among all installed mods: ApplyAndSave() calls
     // AssetDatabase.SaveSpecificSetting(GetType().Name), which matches settings by bare type name
     // across every mod and takes the first hit. With the template name "Setting" and another
@@ -104,6 +106,11 @@ namespace TrafficLanesMarkings
 
         // Cycles the fill style for the next closed area.
         public const string CycleAreaStyle = "CycleAreaStyle";
+
+        // Marking tool: copies the selected junction's markings, and pastes them on the
+        // selected junction. Usages.kToolUsage; the tool enables them only while it is active.
+        public const string CopyMarkings = "CopyMarkings";
+        public const string PasteMarkings = "PasteMarkings";
 
         public TLMSetting(IMod mod) : base(mod) { }
 
@@ -487,6 +494,14 @@ namespace TrafficLanesMarkings
         [SettingsUISection(kSection, kKeybindGroup)]
         [SettingsUIKeyboardBinding(BindingKeyboard.U, CycleAreaStyle)]
         public ProxyBinding CycleAreaStyleBinding { get; set; }
+
+        [SettingsUISection(kSection, kKeybindGroup)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.C, CopyMarkings, ctrl: true)]
+        public ProxyBinding CopyMarkingsBinding { get; set; }
+
+        [SettingsUISection(kSection, kKeybindGroup)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.V, PasteMarkings, ctrl: true)]
+        public ProxyBinding PasteMarkingsBinding { get; set; }
 
         public bool IsEdgeDisabled() => !EdgeLineEnabled;
         public bool IsParkingDisabled() => !ParkingMarkingsEnabled;

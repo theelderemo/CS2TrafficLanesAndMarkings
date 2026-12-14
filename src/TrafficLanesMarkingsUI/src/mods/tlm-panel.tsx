@@ -31,6 +31,9 @@ import {
   cmdSetAreaFillLineStyle,
   cmdSetRoadLine,
   cmdSetHoveredRoadLine,
+  cmdCopyMarkings,
+  cmdPasteMarkings,
+  cmdRotateMarkings,
   TOOL_STATE,
   FILL_KIND,
   AUTO_MODE,
@@ -438,6 +441,8 @@ const HotkeysFoldout = ({ defaultOpen = false }: { defaultOpen?: boolean }) => {
           <HintRow><HintKey>Y</HintKey><span>{t("hotkeys.cycleLine")}</span></HintRow>
           <HintRow><HintKey>A</HintKey><span>{t("hotkeys.areaMode")}</span></HintRow>
           <HintRow><HintKey>U</HintKey><span>{t("hotkeys.cycleArea")}</span></HintRow>
+          <HintRow><HintKey>Ctrl+C</HintKey><span>{t("hotkeys.copy")}</span></HintRow>
+          <HintRow><HintKey>Ctrl+V</HintKey><span>{t("hotkeys.paste")}</span></HintRow>
           <HintRow><HintKey>{t("hotkeys.rmb")}</HintKey><span>{t("hotkeys.rmb.desc")}</span></HintRow>
           <HintRow><HintKey>{t("hotkeys.esc")}</HintKey><span>{t("hotkeys.esc.desc")}</span></HintRow>
         </>
@@ -813,6 +818,8 @@ const TLMPanelInner = () => {
             </Tooltip>
             {!state.autoGlobalOn && <PanelHint>{t("auto.globalOff")}</PanelHint>}
 
+            <ClipboardSection state={state} />
+
             {(state.lines.length > 0 || state.areas.length > 0 || state.vanillaHidden) && (
               <ResetNodeButton />
             )}
@@ -1039,6 +1046,53 @@ const ResetNodeButton = ({ label = "node.reset", tooltip = "node.reset.tooltip" 
       onCancel={resetConfirm.disarm}
       onConfirm={() => resetConfirm.confirm(cmdResetNode)}
     />
+  );
+};
+
+// Copy, paste and rotate of the junction's markings. C# keeps the clipboard and the second
+// press Paste asks for on a junction that already has markings (state.pasteArmed), because
+// the copy and paste hotkeys go the same way; the buttons only show that state.
+// Each button fills its tooltip wrapper, so the four share the row's width.
+const CLIPBOARD_BTN_STYLE = { flex: 1 };
+
+const ClipboardSection = ({ state }: { state: ToolStateVM }) => {
+  const t = useT();
+  const rotateTooltip = t(state.canRotateMarkings ? "clipboard.rotate.tooltip" : "clipboard.rotate.none");
+  return (
+    <>
+      <SectionTitle>{t("section.clipboard")}</SectionTitle>
+      <ConfirmRow>
+        <Tooltip content={t(state.canCopyMarkings ? "clipboard.copy.tooltip" : "clipboard.copy.none")}>
+          <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canCopyMarkings} onClick={() => state.canCopyMarkings && cmdCopyMarkings()}>
+            <span>{t("clipboard.copy")}</span>
+          </Btn>
+        </Tooltip>
+        <Tooltip content={t(state.canPasteMarkings ? "clipboard.paste.tooltip" : "clipboard.paste.none")}>
+          <Btn
+            style={CLIPBOARD_BTN_STYLE}
+            $disabled={!state.canPasteMarkings}
+            $armed={state.pasteArmed}
+            onClick={() => state.canPasteMarkings && cmdPasteMarkings()}
+          >
+            <span>{t("clipboard.paste")}</span>
+          </Btn>
+        </Tooltip>
+        <Tooltip content={rotateTooltip}>
+          <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(-1)}>
+            <span>⟲</span>
+          </Btn>
+        </Tooltip>
+        <Tooltip content={rotateTooltip}>
+          <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(1)}>
+            <span>⟳</span>
+          </Btn>
+        </Tooltip>
+      </ConfirmRow>
+      {state.pasteArmed && <PanelHint>{t("clipboard.paste.confirm")}</PanelHint>}
+      {state.pasteShown && (
+        <PanelHint>{t("clipboard.result", { pasted: state.pasteApplied, skipped: state.pasteSkipped })}</PanelHint>
+      )}
+    </>
   );
 };
 
