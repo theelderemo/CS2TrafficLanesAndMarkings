@@ -262,6 +262,16 @@ namespace TrafficLanesMarkings.Utilities
             roads.Sort((a, b) => a.angle != b.angle ? a.angle.CompareTo(b.angle) : a.edge.Index.CompareTo(b.edge.Index));
         }
 
+        /// <summary>How many roads a junction has as Copy and Paste count them: those with
+        /// dots (<see cref="CollectRoads"/>). A junction's copy names every dot by its road's
+        /// place in that list, so it only goes back the same way while this number holds.</summary>
+        public static int RoadCount(EntityManager em, Entity node)
+        {
+            var roads = new List<Road>();
+            CollectRoads(em, node, MarkingEndpointExtractor.Extract(em, node), roads);
+            return roads.Count;
+        }
+
         /// <summary>A road's own rows of dots, from its start to its end, each listed as a
         /// junction lists one of its roads: the row's dots (main, parking) from the road's left
         /// kerb to its right. With <paramref name="fromStart"/> false they are listed as seen
@@ -360,6 +370,14 @@ namespace TrafficLanesMarkings.Utilities
         /// one did than against it, else 1 (end for end).</summary>
         private static int CompassRotation(EntityManager em, Entity edge, MarkingClipboard clipboard)
             => math.dot(clipboard.heading, Heading(em, edge)) >= 0f ? 0 : 1;
+
+        /// <summary>The rotation at which a copy goes back the way round it was taken, for a
+        /// copy that returns to the place it came from (the import of a city's markings):
+        /// a junction's at 0, its roads being in the same clockwise order as when it was
+        /// copied; a road's the way round that keeps the heading stored with the copy
+        /// (<see cref="CompassRotation"/>).</summary>
+        public static int HomeRotation(EntityManager em, Entity owner, MarkingClipboard clipboard)
+            => clipboard.isRoad ? CompassRotation(em, owner, clipboard) : 0;
 
         private static int Rotated(int road, int rotation, int count) => ((road + rotation) % count + count) % count;
 

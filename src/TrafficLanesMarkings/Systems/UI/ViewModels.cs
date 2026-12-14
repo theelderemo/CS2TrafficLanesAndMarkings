@@ -172,7 +172,8 @@ namespace TrafficLanesMarkings.Systems.UI
 
     /// <summary>The city window (mods/city-window.tsx): feature switches, policies and the
     /// state of the maintenance actions. <c>available</c> is false while no city is loaded;
-    /// <c>filePath</c> is where Export writes and Import reads.</summary>
+    /// <c>filePath</c> is where Export writes and Import reads, <c>markingsFilePath</c> the
+    /// same for the markings.</summary>
     public class CityWindowVM
     {
         public bool available;
@@ -181,6 +182,7 @@ namespace TrafficLanesMarkings.Systems.UI
         public bool busy;
         public CityResultVM result = new CityResultVM();
         public string filePath = "";
+        public string markingsFilePath = "";
     }
 
     /// <summary>One feature switch. <c>key</c> is the ToolKey of its tool; <c>locked</c>
@@ -289,6 +291,37 @@ namespace TrafficLanesMarkings.Systems.UI
         public string presetArmed = "";
         public string presetSaveArmed = "";
         public int presetSavedTick;
+        // Named templates (settings of a line or of a fill, shared by all cities): the line
+        // templates and the fill templates, by name; the one picked for the next line and the
+        // one for the next fill; the name a save waits to replace, and whether that is a fill
+        // template's; and a counter that goes up with every save. Empty strings for none.
+        public LineTemplateVM[] lineTemplates = Array.Empty<LineTemplateVM>();
+        public FillTemplateVM[] fillTemplates = Array.Empty<FillTemplateVM>();
+        public string lineTemplate = "";
+        public string fillTemplate = "";
+        public string templateSaveArmed = "";
+        public bool templateSaveArmedFill;
+        public int templateSavedTick;
+    }
+
+    /// <summary>A line template: its name, MarkingStyle and curvature in percent (as LineVM.curv).</summary>
+    public class LineTemplateVM
+    {
+        public string name = "";
+        public int style;
+        public int curv;
+    }
+
+    /// <summary>A fill template: its name and the fill settings as AreaVM gives them. Angle,
+    /// spacing and line style count for stripes, grid and chevron only.</summary>
+    public class FillTemplateVM
+    {
+        public string name = "";
+        public int styleId;
+        public int fillKind;
+        public int fillAngle;
+        public float fillSpacing;
+        public int fillLineStyle;
     }
 
     public class RoadLineVM

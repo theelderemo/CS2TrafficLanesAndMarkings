@@ -13,6 +13,7 @@ using Game.Vehicles;
 using Unity.Collections;
 using Unity.Entities;
 using TrafficLanesMarkings.Components;
+using TrafficLanesMarkings.Systems.Emission;
 using TrafficLanesMarkings.Systems.UI;
 using TrafficLanesMarkings.Utilities;
 
@@ -27,12 +28,14 @@ namespace TrafficLanesMarkings.Systems.City
         ResetMarkings = 4,
         Export = 5,
         Import = 6,
+        ExportMarkings = 7,
+        ImportMarkings = 8,
     }
 
     /// <summary>What the last maintenance action did. <c>a</c> and <c>b</c> are its two
     /// counts (see each action), <c>detail</c> a file path or the system's error text, and
-    /// <c>error</c> says what went wrong when <c>ok</c> is false: "noFile", "io" or
-    /// "format" (the UI has the words for each).</summary>
+    /// <c>error</c> says what went wrong when <c>ok</c> is false: "noFile", "io", "format"
+    /// or, for a markings file, "markingsFormat" (the UI has the words for each).</summary>
     public struct MaintenanceResult
     {
         public MaintenanceAction action;
@@ -59,8 +62,14 @@ namespace TrafficLanesMarkings.Systems.City
     ///   - Remove parked vehicles: parked cars and bicycles of citizens. Service and
     ///     transport vehicles standing in their own building are left alone.
     ///
-    /// The resets and the import touch a limited number of junctions and roads per frame,
+    /// The resets and the imports touch a limited number of junctions and roads per frame,
     /// so a large city is not rebuilt in one frame.
+    ///
+    /// Reset all markings resets every junction and road that has anything Copy takes
+    /// (MarkingClipboardUtils.CanCopy), as the panel's own reset button does for one.
+    ///
+    /// Export markings and Import markings are the same pair for what the marking editor
+    /// stores (<see cref="CityMarkings"/>), in a file of their own.
     /// </summary>
     public partial class CityMaintenanceSystem : GameSystemBase
     {
@@ -82,7 +91,7 @@ namespace TrafficLanesMarkings.Systems.City
         private EntityQuery _parkedQuery;
         private EntityQuery _ruleNodeQuery;
         private EntityQuery _ruleEdgeQuery;
-        private EntityQuery _markingQuery;
+        private EntityQuery _markedQuery;
         private EntityQuery _nodeQuery;
 
         private MaintenanceAction _requested;
@@ -95,6 +104,8 @@ namespace TrafficLanesMarkings.Systems.City
         private int _b;
         private TrafficRules _importData;
         private TrafficRulesImporter _importer;
+        private CityMarkings _markingsData;
+        private CityMarkingsImporter _markingsImporter;
         private string _importPath;
 
         /// <summary>True from a request until its action has finished.</summary>
@@ -107,6 +118,9 @@ namespace TrafficLanesMarkings.Systems.City
 
         /// <summary>Where Export writes and Import reads for the loaded city.</summary>
         public static string FilePath => s_Instance == null ? "" : TrafficRules.PathFor(s_Instance._cityConfigurationSystem.cityName);
+
+        /// <summary>Where Export markings writes and Import markings reads for the loaded city.</summary>
+        public static string MarkingsFilePath => s_Instance == null ? "" : CityMarkings.PathFor(s_Instance._cityConfigurationSystem.cityName);
 
         /// <summary>Queues an action. False while another is running or no city is loaded.</summary>
         public static bool Request(MaintenanceAction action)
@@ -158,10 +172,15 @@ namespace TrafficLanesMarkings.Systems.City
                 },
                 None = new[] { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Temp>() },
             });
-            _markingQuery = GetEntityQuery(new EntityQueryDesc
+            // Everything Copy takes from a junction or a road (MarkingClipboardUtils.CanCopy),
+            // for the markings export and for Reset all markings.
+            _markedQuery = GetEntityQuery(new EntityQueryDesc
             {
-                All = new[] { ComponentType.ReadOnly<Node>() },
-                Any = new[] { ComponentType.ReadOnly<MarkingLine>(), ComponentType.ReadOnly<MarkingArea>(), ComponentType.ReadOnly<MarkingOverride>() },
+                Any = new[]
+                {
+                    ComponentType.ReadOnly<MarkingLine>(), ComponentType.ReadOnly<MarkingArea>(), ComponentType.ReadOnly<MarkingPointOffset>(),
+                    ComponentType.ReadOnly<MarkingOverride>(), ComponentType.ReadOnly<MarkingApproach>(), ComponentType.ReadOnly<MarkingEdgeLine>(),
+                },
                 None = new[] { ComponentType.ReadOnly<Deleted>(), ComponentType.ReadOnly<Temp>() },
             });
             _nodeQuery = GetEntityQuery(new EntityQueryDesc
@@ -195,6 +214,8 @@ namespace TrafficLanesMarkings.Systems.City
             _cursor = 0;
             _importData = null;
             _importer = null;
+            _markingsData = null;
+            _markingsImporter = null;
         }
 
         protected override void OnUpdate()
@@ -233,13 +254,19 @@ namespace TrafficLanesMarkings.Systems.City
                 case MaintenanceAction.Import:
                     if (!BeginImport()) return;
                     break;
+                case MaintenanceAction.ExportMarkings:
+                    ExportMarkings();
+                    return;
+                case MaintenanceAction.ImportMarkings:
+                    if (!BeginImportMarkings()) return;
+                    break;
                 case MaintenanceAction.ResetRules:
                     AddWork(_ruleNodeQuery);
                     _nodeCount = _work.Count;
                     AddWork(_ruleEdgeQuery);
                     break;
                 case MaintenanceAction.ResetMarkings:
-                    AddWork(_markingQuery);
+                    AddWork(_markedQuery);
                     break;
                 default:
                     return;
@@ -268,6 +295,21 @@ namespace TrafficLanesMarkings.Systems.City
                 if (_cursor >= _importData.rules.Count) Finish(_running, true, _importPath);
                 return;
             }
+            if (_running == MaintenanceAction.ImportMarkings)
+            {
+                int end = Math.Min(_cursor + kBatch, _markingsData.places.Count);
+                for (; _cursor < end; _cursor++)
+                {
+                    if (_markingsImporter.Apply(_cursor)) _a++;
+                    else _b++;
+                }
+                if (_cursor >= _markingsData.places.Count)
+                {
+                    log.Info($"maintenance: import markings: skipped {_markingsImporter.NotFound} not found here, {_markingsImporter.RoadsChanged} junctions with another number of roads now, {_markingsImporter.Occupied} that already have markings and {_markingsImporter.NoFit} where nothing of the file fits; on those pasted, {_markingsImporter.PartsSkipped} lines, fills, moved dots and line choices had no place");
+                    Finish(_running, true, _importPath);
+                }
+                return;
+            }
 
             int changed = 0;
             int examined = 0;
@@ -279,9 +321,20 @@ namespace TrafficLanesMarkings.Systems.City
                 if (!EntityManager.Exists(entity) || EntityManager.HasComponent<Deleted>(entity)) continue;
                 if (_running == MaintenanceAction.ResetMarkings)
                 {
-                    if (!HasMarkings(entity)) continue;
+                    // A component can be there with nothing in it.
+                    if (!MarkingClipboardUtils.CanCopy(EntityManager, entity)) continue;
+                    bool isRoad = MarkingClipboardUtils.IsRoad(EntityManager, entity);
+                    // As the panel's reset button (TLMUISystem.OnResetNode).
                     TLMUISystem.ResetMarkings(EntityManager, entity);
-                    _a++;
+                    if (isRoad)
+                    {
+                        MarkingEdgeLines.Reset(EntityManager, entity);
+                        _b++;
+                    }
+                    else
+                    {
+                        _a++;
+                    }
                     changed++;
                 }
                 else if (isNode)
@@ -314,9 +367,11 @@ namespace TrafficLanesMarkings.Systems.City
                 case MaintenanceAction.ClearTraffic: log.Info($"maintenance: clear traffic: {_a} vehicles removed"); break;
                 case MaintenanceAction.RemoveParked: log.Info($"maintenance: remove parked vehicles: {_a} vehicles removed"); break;
                 case MaintenanceAction.ResetRules: log.Info($"maintenance: reset all traffic rules: {_a} junctions and {_b} roads reset"); break;
-                case MaintenanceAction.ResetMarkings: log.Info($"maintenance: reset all markings: {_a} junctions reset"); break;
+                case MaintenanceAction.ResetMarkings: log.Info($"maintenance: reset all markings: {_a} junctions and {_b} roads reset"); break;
                 case MaintenanceAction.Export: log.Info($"maintenance: export: {_a} rules on {_b} junctions and roads written to {detail}"); break;
                 case MaintenanceAction.Import: log.Info($"maintenance: import: {_a} rules applied, {_b} skipped, from {detail}"); break;
+                case MaintenanceAction.ExportMarkings: log.Info($"maintenance: export markings: the markings of {_a} junctions and {_b} roads written to {detail}"); break;
+                case MaintenanceAction.ImportMarkings: log.Info($"maintenance: import markings: {_a} junctions and roads pasted, {_b} skipped, from {detail}"); break;
             }
         }
 
@@ -379,13 +434,6 @@ namespace TrafficLanesMarkings.Systems.City
             return changed;
         }
 
-        private bool HasMarkings(Entity node)
-        {
-            if (EntityManager.HasComponent<MarkingOverride>(node)) return true;
-            if (EntityManager.HasBuffer<MarkingLine>(node) && EntityManager.GetBuffer<MarkingLine>(node, isReadOnly: true).Length > 0) return true;
-            return EntityManager.HasBuffer<MarkingArea>(node) && EntityManager.GetBuffer<MarkingArea>(node, isReadOnly: true).Length > 0;
-        }
-
         private void Export()
         {
             string path = TrafficRules.PathFor(_cityConfigurationSystem.cityName);
@@ -430,6 +478,51 @@ namespace TrafficLanesMarkings.Systems.City
             _importer = new TrafficRulesImporter(EntityManager, _prefabSystem, _cityConfigurationSystem.leftHandTraffic, _importData, nodes);
             _b = _importData.unknownLines;
             log.Info($"maintenance: import: {_importData.rules.Count} rules in the file; {_importer.MatchedNodes} of {_importData.nodes.Count} junctions and {_importer.MatchedEdges} of {_importData.edges.Count} roads found in this city");
+            return true;
+        }
+
+        private void ExportMarkings()
+        {
+            string path = CityMarkings.PathFor(_cityConfigurationSystem.cityName);
+            try
+            {
+                using var owners = _markedQuery.ToEntityArray(Allocator.Temp);
+                CityMarkings data = CityMarkings.Collect(EntityManager, _prefabSystem, _cityConfigurationSystem.cityName, owners);
+                data.Write(path);
+                _a = data.junctions;
+                _b = data.roads;
+                if (data.unnamed > 0) log.Warn($"maintenance: export markings: {data.unnamed} roads with markings could not be named and were left out");
+                Finish(MaintenanceAction.ExportMarkings, true, path);
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                Finish(MaintenanceAction.ExportMarkings, false, e.Message, "io");
+            }
+        }
+
+        /// <summary>Reads the city's markings file and looks its junctions and roads up.
+        /// False, with the failure as the result, when there is nothing to import.</summary>
+        private bool BeginImportMarkings()
+        {
+            _importPath = CityMarkings.PathFor(_cityConfigurationSystem.cityName);
+            try
+            {
+                if (!System.IO.File.Exists(_importPath))
+                {
+                    Finish(MaintenanceAction.ImportMarkings, false, _importPath, "noFile");
+                    return false;
+                }
+                _markingsData = CityMarkings.Read(_importPath);
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException || e is FormatException)
+            {
+                Finish(MaintenanceAction.ImportMarkings, false, e.Message, e is FormatException ? "markingsFormat" : "io");
+                return false;
+            }
+
+            using var nodes = _nodeQuery.ToEntityArray(Allocator.Temp);
+            _markingsImporter = new CityMarkingsImporter(EntityManager, _prefabSystem, _cityConfigurationSystem.leftHandTraffic, _markingsData, nodes);
+            log.Info($"maintenance: import markings: {_markingsImporter.MatchedNodes} of {_markingsData.junctions} junctions and {_markingsImporter.MatchedEdges} of {_markingsData.roads} roads of the file found in this city");
             return true;
         }
     }

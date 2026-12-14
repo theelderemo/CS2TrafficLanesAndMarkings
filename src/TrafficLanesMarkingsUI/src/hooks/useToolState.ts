@@ -44,6 +44,25 @@ export interface AreaVM {
   fillLineStyle: number;
 }
 
+// A named line template: a MarkingStyle value and a curvature in percent, as LineVM.curv.
+// Mirrors LineTemplateVM.
+export interface LineTemplateVM {
+  name: string;
+  style: number;
+  curv: number;
+}
+
+// A named fill template: the fill settings as AreaVM gives them. fillAngle, fillSpacing and
+// fillLineStyle count for stripes, grid and chevron only. Mirrors FillTemplateVM.
+export interface FillTemplateVM {
+  name: string;
+  styleId: number;
+  fillKind: number;
+  fillAngle: number;
+  fillSpacing: number;
+  fillLineStyle: number;
+}
+
 // Mirrors C# MarkingFillKind.
 export const FILL_KIND = {
   Surface: 0,
@@ -157,6 +176,17 @@ export interface ToolStateVM {
   presetArmed: string;
   presetSaveArmed: string;
   presetSavedTick: number;
+  // Named templates (settings of a line or of a fill, shared by all cities): the line
+  // templates and the fill templates; the one picked for the next line and the one for the
+  // next fill; the name a save waits to replace, and whether that is a fill template's; and a
+  // counter that goes up with every save. Empty strings for none.
+  lineTemplates: LineTemplateVM[];
+  fillTemplates: FillTemplateVM[];
+  lineTemplate: string;
+  fillTemplate: string;
+  templateSaveArmed: string;
+  templateSaveArmedFill: boolean;
+  templateSavedTick: number;
 }
 
 const EMPTY: ToolStateVM = {
@@ -200,6 +230,13 @@ const EMPTY: ToolStateVM = {
   presetArmed: "",
   presetSaveArmed: "",
   presetSavedTick: 0,
+  lineTemplates: [],
+  fillTemplates: [],
+  lineTemplate: "",
+  fillTemplate: "",
+  templateSaveArmed: "",
+  templateSaveArmedFill: false,
+  templateSavedTick: 0,
 };
 
 const STATE_BINDING = bindValue<ToolStateVM>(BINDING_GROUP, "GetPanelState", EMPTY);
@@ -215,6 +252,8 @@ const normalizeToolState = (state: ToolStateVM | null | undefined): ToolStateVM 
         approaches: Array.isArray(state.approaches) ? state.approaches : [],
         roadLines: Array.isArray(state.roadLines) ? state.roadLines : [],
         presets: Array.isArray(state.presets) ? state.presets : [],
+        lineTemplates: Array.isArray(state.lineTemplates) ? state.lineTemplates : [],
+        fillTemplates: Array.isArray(state.fillTemplates) ? state.fillTemplates : [],
       }
     : EMPTY;
 
@@ -401,4 +440,48 @@ export const cmdRenameMarkingPreset = (from: string, to: string) => {
 // Deletes the preset's file, in every city. The panel asks for the second click.
 export const cmdDeleteMarkingPreset = (name: string) => {
   trigger(BINDING_GROUP, "DeleteMarkingPreset", name);
+};
+
+// Keeps the style and curvature of one of the selected junction's or road's lines as a line
+// template of this name. C# checks the name as a preset's, and holds the second click a
+// taken name needs (templateSaveArmed).
+export const cmdSaveLineTemplate = (lineIndex: number, name: string) => {
+  trigger(BINDING_GROUP, "SaveLineTemplate", lineIndex, name);
+};
+
+// The same for one of its fills: fill style and kind, and for stripes, grid and chevron the
+// line style, angle and spacing.
+export const cmdSaveFillTemplate = (areaIndex: number, name: string) => {
+  trigger(BINDING_GROUP, "SaveFillTemplate", areaIndex, name);
+};
+
+// The next lines drawn get this template's style and curvature, until a plain style is picked.
+export const cmdPickLineTemplate = (name: string) => {
+  trigger(BINDING_GROUP, "PickLineTemplate", name);
+};
+
+// The next fills drawn get this template's settings, until a plain fill style is picked.
+export const cmdPickFillTemplate = (name: string) => {
+  trigger(BINDING_GROUP, "PickFillTemplate", name);
+};
+
+// Sets an existing line's style and curvature from a line template.
+export const cmdApplyLineTemplate = (lineIndex: number, name: string) => {
+  trigger(BINDING_GROUP, "ApplyLineTemplate", lineIndex, name);
+};
+
+// Sets an existing fill's settings from a fill template.
+export const cmdApplyFillTemplate = (areaIndex: number, name: string) => {
+  trigger(BINDING_GROUP, "ApplyFillTemplate", areaIndex, name);
+};
+
+// `fill` says which of the two lists the template is in. C# checks the new name like a
+// save's, and refuses one that is taken.
+export const cmdRenameMarkingTemplate = (fill: boolean, from: string, to: string) => {
+  trigger(BINDING_GROUP, "RenameMarkingTemplate", fill, from, to);
+};
+
+// Deletes the template, in every city. The panel asks for the second click.
+export const cmdDeleteMarkingTemplate = (fill: boolean, name: string) => {
+  trigger(BINDING_GROUP, "DeleteMarkingTemplate", fill, name);
 };

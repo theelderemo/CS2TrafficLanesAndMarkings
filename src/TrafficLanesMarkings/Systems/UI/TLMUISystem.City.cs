@@ -17,6 +17,7 @@ namespace TrafficLanesMarkings.Systems.UI
         private static readonly string[] kMaintenanceKeys =
         {
             "", "clearTraffic", "removeParked", "resetRules", "resetMarkings", "export", "import",
+            "exportMarkings", "importMarkings",
         };
 
         private ValueBindingHelper<CityWindowVM> _cityWindow;
@@ -131,6 +132,7 @@ namespace TrafficLanesMarkings.Systems.UI
                 }
 
                 vm.filePath = CityMaintenanceSystem.FilePath;
+                vm.markingsFilePath = CityMaintenanceSystem.MarkingsFilePath;
                 vm.result = new CityResultVM
                 {
                     action = kMaintenanceKeys[(int)last.action],

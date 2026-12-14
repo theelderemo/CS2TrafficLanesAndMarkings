@@ -195,12 +195,23 @@ const ACTION_TEXT: Record<MaintenanceAction, { label: StringKey; description: St
     description: "city.action.import.description",
     result: "city.result.import",
   },
+  exportMarkings: {
+    label: "city.action.exportMarkings",
+    description: "city.action.exportMarkings.description",
+    result: "city.result.exportMarkings",
+  },
+  importMarkings: {
+    label: "city.action.importMarkings",
+    description: "city.action.importMarkings.description",
+    result: "city.result.importMarkings",
+  },
 };
 
 const ERROR_TEXT: Record<string, StringKey> = {
   noFile: "city.error.noFile",
   io: "city.error.io",
   format: "city.error.format",
+  markingsFormat: "city.error.markingsFormat",
 };
 
 const isAction = (key: string): key is MaintenanceAction =>
@@ -252,6 +263,8 @@ const MaintenanceTab = ({ city, t }: { city: CityWindowVM; t: Translate }) => {
       })}
       <Note>{t("city.file")}</Note>
       <FilePath path={city.filePath} />
+      <Note>{t("city.file.markings")}</Note>
+      <FilePath path={city.markingsFilePath ?? ""} />
     </>
   );
 };

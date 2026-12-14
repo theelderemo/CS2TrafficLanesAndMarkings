@@ -112,6 +112,7 @@ namespace TrafficLanesMarkings.Systems.UI
             CreateMarkingRoadBindings();
             CreateMarkingClipboardBindings();
             CreateMarkingPresetBindings();
+            CreateMarkingTemplateBindings();
 
             log.Info("TLMUISystem: bindings registered");
         }
@@ -185,6 +186,7 @@ namespace TrafficLanesMarkings.Systems.UI
             HashRoad(ref h, edge);
             HashMarkingClipboard(ref h, isActive);
             HashMarkingPresets(ref h, isActive);
+            HashMarkingTemplates(ref h, isActive);
 
             if (node != Entity.Null && EntityManager.HasBuffer<MarkingLine>(node))
             {
@@ -262,6 +264,7 @@ namespace TrafficLanesMarkings.Systems.UI
             FillRoad(vm, edge);
             FillMarkingClipboard(vm, isActive);
             FillMarkingPresets(vm, isActive);
+            FillMarkingTemplates(vm, isActive);
 
             if (node != Entity.Null && EntityManager.HasBuffer<MarkingLine>(node))
             {

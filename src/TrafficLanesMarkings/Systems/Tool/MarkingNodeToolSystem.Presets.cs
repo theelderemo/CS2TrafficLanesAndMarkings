@@ -20,6 +20,9 @@ namespace TrafficLanesMarkings.Systems.Tool
         public const string kMessagePresetBadName = "markings.presetBadName";
         public const string kMessagePresetReplaceConfirm = "markings.presetReplaceConfirm";
         public const string kMessagePresetNameTaken = "markings.presetNameTaken";
+        // The name belongs to a road preset and a junction is selected, and the reverse.
+        public const string kMessagePresetOtherKind = "markings.presetOtherKind";
+        public const string kMessagePresetOtherKindRoad = "markings.presetOtherKind.road";
         public const string kMessagePresetFileFailed = "markings.presetFileFailed";
         public const string kMessagePresetUnreadable = "markings.presetUnreadable";
         public const string kMessagePresetConfirm = "markings.presetConfirm";
@@ -88,8 +91,9 @@ namespace TrafficLanesMarkings.Systems.Tool
         /// never stops the rest. With <paramref name="report"/> (when the tool opens) such a
         /// file is logged and one message is shown, once per file until the file changes;
         /// without it (after a save, rename or delete) they wait for the next time the tool
-        /// opens, so the message does not hide the one about what the player just did.</summary>
-        private void LoadPresets(bool report)
+        /// opens, so the message does not hide the one about what the player just did.
+        /// Returns whether the message was shown.</summary>
+        private bool LoadPresets(bool report)
         {
             _presets.Clear();
             PresetsTick++;
@@ -108,14 +112,14 @@ namespace TrafficLanesMarkings.Systems.Tool
                 if (!Directory.Exists(folder))
                 {
                     if (report) _unreadablePresets.Clear();
-                    return;
+                    return false;
                 }
                 files = Directory.GetFiles(folder, "*" + MarkingPresetFile.kExtension);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 log.Warn($"marking presets: the folder cannot be read: {e.Message}");
-                return;
+                return false;
             }
 
             var unreadable = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
@@ -142,15 +146,18 @@ namespace TrafficLanesMarkings.Systems.Tool
                 }
             }
             _presets.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
-            if (!report) return;
+            if (!report) return false;
             _unreadablePresets = unreadable;
             if (tell) ShowMessage(kMessagePresetUnreadable);
+            return tell;
         }
 
         /// <summary>"Save as preset": stores what Copy would take from the selected junction or
         /// road, under <paramref name="typed"/>. A name that is empty, too long or has a
-        /// character a file name cannot hold is refused; a name that is taken needs a second
-        /// click within <see cref="kPasteConfirmSeconds"/> before its preset is replaced.</summary>
+        /// character a file name cannot hold is refused, and so is the name of a preset of the
+        /// other kind (a road's for a junction, a junction's for a road); a name that is taken
+        /// by one of this kind needs a second click within <see cref="kPasteConfirmSeconds"/>
+        /// before its preset is replaced.</summary>
         public void SaveMarkingPreset(string typed)
         {
             if (!OwnerSelected) return;
@@ -166,11 +173,20 @@ namespace TrafficLanesMarkings.Systems.Tool
                 ShowMessage(road ? kMessagePresetNothingRoad : kMessagePresetNothing);
                 return;
             }
+            // A preset of the other kind is not in this panel's list: its name is refused, so
+            // nothing is replaced that the player cannot see here.
+            var existing = FindPreset(name);
+            if (existing != null && existing.markings.isRoad != road)
+            {
+                _presetSaveArmedName = null;
+                ShowMessage(road ? kMessagePresetOtherKindRoad : kMessagePresetOtherKind);
+                return;
+            }
             string path = MarkingPresetFile.PathFor(name);
             try
             {
                 // A file of that name that could not be read is not in the list, and is replaced too.
-                bool taken = FindPreset(name) != null || File.Exists(path);
+                bool taken = existing != null || File.Exists(path);
                 if (taken && !string.Equals(PresetSaveArmed, name, StringComparison.OrdinalIgnoreCase))
                 {
                     _presetSaveArmedName = name;

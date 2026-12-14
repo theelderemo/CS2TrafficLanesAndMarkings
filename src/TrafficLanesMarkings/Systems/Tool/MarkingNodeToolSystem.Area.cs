@@ -285,16 +285,19 @@ namespace TrafficLanesMarkings.Systems.Tool
             int firstVertex = verts.Length;
             for (int i = 0; i < _areaPolygon.Count; i++)
                 verts.Add(ToStoredVertex(_areaPolygon[i]));
+            // A picked template of stripes, grid or chevron gives the fill its kind, line
+            // style, angle and spacing; its fill style is _currentAreaStyle already.
+            MarkingTemplate lineFill = _fillTemplate != null && _fillTemplate.IsLineFill ? _fillTemplate : null;
             areas.Add(new MarkingArea
             {
                 styleId = _currentAreaStyle,
                 visible = true,
                 firstVertex = firstVertex,
                 vertexCount = _areaPolygon.Count,
-                fillKind = MarkingFillKind.Surface,
-                fillAngleDeg = MarkingArea.kDefaultFillAngleDeg,
-                fillSpacingM = MarkingArea.kDefaultFillSpacingM,
-                fillLineStyle = (int)MarkingStyle.Solid,
+                fillKind = lineFill != null ? lineFill.fillKind : MarkingFillKind.Surface,
+                fillAngleDeg = lineFill != null ? lineFill.fillAngleDeg : MarkingArea.kDefaultFillAngleDeg,
+                fillSpacingM = lineFill != null ? lineFill.fillSpacingM : MarkingArea.kDefaultFillSpacingM,
+                fillLineStyle = lineFill != null ? lineFill.fillLineStyle : (int)MarkingStyle.Solid,
             });
 
             int areaCount = areas.Length;

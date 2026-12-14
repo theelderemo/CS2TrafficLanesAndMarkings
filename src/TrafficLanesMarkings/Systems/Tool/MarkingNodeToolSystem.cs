@@ -122,17 +122,21 @@ namespace TrafficLanesMarkings.Systems.Tool
         // They are called from TriggerBinding handlers on the main thread, in the same phase as
         // OnUpdate, so no synchronisation is needed. The area-mode ones are in the Area part.
 
-        /// <summary>Sets the style for the next line drawn (the state the style hotkey cycles).</summary>
+        /// <summary>Sets the style for the next line drawn (the state the style hotkey cycles).
+        /// A plain style ends a picked template (the Templates part).</summary>
         public void SetCurrentStyle(MarkingStyle style)
         {
             _currentStyle = style;
+            _lineTemplate = null;
             log.Debug($"tool: UI set next-line style → {_currentStyle}");
         }
 
         /// <summary>Sets the fill style for the next closed area (the state the area-style hotkey
-        /// cycles). A disabled style falls back to solid concrete.</summary>
+        /// cycles). A disabled style falls back to solid concrete. A plain style ends a picked
+        /// template (the Templates part).</summary>
         public void SetCurrentAreaStyle(int styleId)
         {
+            _fillTemplate = null;
             _currentAreaStyle = math.clamp(styleId, 0, MarkingAreaEmissionSystem.kStyleCount - 1);
             if (!MarkingAreaEmissionSystem.IsStyleEnabled(_currentAreaStyle))
                 _currentAreaStyle = MarkingAreaEmissionSystem.kStyleSolidConcrete;
@@ -162,7 +166,10 @@ namespace TrafficLanesMarkings.Systems.Tool
             SetModActionsEnabled(true);
             // Every time the tool opens: the files are shared with other cities and may have
             // been changed outside the game.
-            LoadPresets(report: true);
+            bool told = LoadPresets(report: true);
+            // One message at a time: with one about a preset file on show, the template
+            // file's waits for the next time the tool opens.
+            LoadTemplates(report: true, hold: told);
         }
 
         protected override void OnToolDeactivated()
@@ -232,12 +239,14 @@ namespace TrafficLanesMarkings.Systems.Tool
             if (_cycleStyleAction != null && _cycleStyleAction.WasPerformedThisFrame())
             {
                 _currentStyle = NextStyle(_currentStyle);
+                _lineTemplate = null;
                 log.Debug($"tool: cycled style → {_currentStyle}");
             }
 
             if (_cycleAreaStyleAction != null && _cycleAreaStyleAction.WasPerformedThisFrame())
             {
                 _currentAreaStyle = MarkingAreaEmissionSystem.NextEnabledStyle(_currentAreaStyle);
+                _fillTemplate = null;
                 log.Debug($"tool: cycled area style → {_currentAreaStyle}");
             }
 
@@ -444,7 +453,10 @@ namespace TrafficLanesMarkings.Systems.Tool
                 targetEdge = dst.edge,
                 targetGapIndex = dst.gapIndex,
                 style = (int)_currentStyle,
-                curvature = _selectedEdge != Entity.Null ? RoadLineCurvature(src, dst) : MarkingCurveBuilder.AdaptivePullFactor(src, dst),
+                // A picked template gives the line its curvature; without one the curve is
+                // fitted to the two dots.
+                curvature = _lineTemplate != null ? _lineTemplate.curvature
+                    : _selectedEdge != Entity.Null ? RoadLineCurvature(src, dst) : MarkingCurveBuilder.AdaptivePullFactor(src, dst),
             };
             buf = EntityManager.GetBuffer<MarkingLine>(_selectedNode);
             buf.Add(line);

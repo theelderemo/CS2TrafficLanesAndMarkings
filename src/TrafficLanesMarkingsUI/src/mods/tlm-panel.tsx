@@ -38,6 +38,14 @@ import {
   cmdApplyMarkingPreset,
   cmdRenameMarkingPreset,
   cmdDeleteMarkingPreset,
+  cmdSaveLineTemplate,
+  cmdSaveFillTemplate,
+  cmdPickLineTemplate,
+  cmdPickFillTemplate,
+  cmdApplyLineTemplate,
+  cmdApplyFillTemplate,
+  cmdRenameMarkingTemplate,
+  cmdDeleteMarkingTemplate,
   TOOL_STATE,
   FILL_KIND,
   AUTO_MODE,
@@ -47,6 +55,8 @@ import {
   AreaVM,
   ApproachVM,
   RoadLineVM,
+  LineTemplateVM,
+  FillTemplateVM,
   ToolStateVM,
 } from "../hooks/useToolState";
 import { cmdToggleTool, MARKINGS_TOOL_KEY } from "../hooks/useToolbar";
@@ -191,14 +201,17 @@ const areaStyleLabel = (t: ReturnType<typeof useT>, styleId: number): string => 
 };
 
 const FILL_KINDS = [FILL_KIND.Surface, FILL_KIND.Stripes, FILL_KIND.Grid, FILL_KIND.Chevron] as const;
-const isLineFill = (area: AreaVM) => area.fillKind !== FILL_KIND.Surface && FILL_KINDS.includes(area.fillKind as 0 | 1 | 2 | 3);
+// The fill settings an area and a fill template share.
+type FillSettings = Pick<AreaVM, "styleId" | "fillKind" | "fillLineStyle">;
 
-const areaLabel = (t: ReturnType<typeof useT>, area: AreaVM): string =>
+const isLineFill = (area: FillSettings) => area.fillKind !== FILL_KIND.Surface && FILL_KINDS.includes(area.fillKind as 0 | 1 | 2 | 3);
+
+const areaLabel = (t: ReturnType<typeof useT>, area: FillSettings): string =>
   isLineFill(area)
     ? `${t(`fill.kind.${area.fillKind}` as StringKey)} · ${styleLabel(t, area.fillLineStyle)}`
     : areaStyleLabel(t, area.styleId);
 
-const AreaSwatch = ({ area, size }: { area: AreaVM; size: number }) =>
+const AreaSwatch = ({ area, size }: { area: FillSettings; size: number }) =>
   isLineFill(area)
     ? <FillPreview kind={area.fillKind} lineStyle={area.fillLineStyle} size={size} />
     : <AreaStylePreview styleId={area.styleId} size={size} />;
@@ -227,6 +240,34 @@ const makeAreaStyleOptions = (t: ReturnType<typeof useT>, pinned: number[]): Dro
       pinned: pinned.includes(s),
     })),
   );
+
+// Named templates in a style list: a template's option is its name (a string), a style's
+// its number. They come first, above the pinned styles, in the lists a template can be
+// picked from: the two "next" lists, and the style list of a line's and of a fill's row.
+type LineOption = StyleValue | string;
+type FillOption = number | string;
+
+const makeLineTemplateOptions = (templates: LineTemplateVM[]): DropdownOption<string>[] =>
+  templates.map((template) => ({
+    value: template.name,
+    label: template.name,
+    preview: <LineStylePreview style={template.style} width={28} height={8} />,
+  }));
+
+const makeFillTemplateOptions = (templates: FillTemplateVM[]): DropdownOption<string>[] =>
+  templates.map((template) => ({
+    value: template.name,
+    label: template.name,
+    preview: <AreaSwatch area={template} size={12} />,
+  }));
+
+// The pin of a style list that also holds templates: a template has none to toggle.
+const pinLineStyle = (v: LineOption) => {
+  if (typeof v === "number") cmdTogglePinLineStyle(v);
+};
+const pinAreaStyle = (v: FillOption) => {
+  if (typeof v === "number") cmdTogglePinAreaStyle(v);
+};
 
 // Mounted into GameTopRight by moduleRegistry.
 export const TLMPanel = () => (
@@ -626,6 +667,12 @@ const TLMPanelInner = () => {
 
   const lineStyleOptions = makeLineStyleOptions(t, pinned.lineStyles);
   const areaStyleOptions = makeAreaStyleOptions(t, pinned.areaStyles);
+  const fillTemplateOptions = makeFillTemplateOptions(state.fillTemplates);
+  const lineOptions: DropdownOption<LineOption>[] = [...makeLineTemplateOptions(state.lineTemplates), ...lineStyleOptions];
+  const fillOptions: DropdownOption<FillOption>[] = [...fillTemplateOptions, ...areaStyleOptions];
+  // A fill of stripes, grid or chevron shows its line style where a surface shows its fill
+  // style, so that list has the fill templates too.
+  const fillLineOptions: DropdownOption<LineOption>[] = [...fillTemplateOptions, ...lineStyleOptions];
 
   return (
     <>
@@ -664,10 +711,10 @@ const TLMPanelInner = () => {
                   <FieldLabel>{t("next.areaStyle")}</FieldLabel>
                 </Tooltip>
                 <Dropdown
-                  value={state.currentAreaStyle}
-                  options={areaStyleOptions}
-                  onChange={(s) => cmdSetCurrentAreaStyle(s)}
-                  onTogglePin={cmdTogglePinAreaStyle}
+                  value={state.fillTemplate !== "" ? state.fillTemplate : state.currentAreaStyle}
+                  options={fillOptions}
+                  onChange={(s) => (typeof s === "string" ? cmdPickFillTemplate(s) : cmdSetCurrentAreaStyle(s))}
+                  onTogglePin={pinAreaStyle}
                 />
               </FieldRow>
               <DraftBox>
@@ -686,10 +733,10 @@ const TLMPanelInner = () => {
                   <FieldLabel>{t("next.lineStyle")}</FieldLabel>
                 </Tooltip>
                 <Dropdown
-                  value={state.currentStyle as StyleValue}
-                  options={lineStyleOptions}
-                  onChange={(s) => cmdSetCurrentStyle(s)}
-                  onTogglePin={cmdTogglePinLineStyle}
+                  value={state.lineTemplate !== "" ? state.lineTemplate : (state.currentStyle as StyleValue)}
+                  options={lineOptions}
+                  onChange={(s) => (typeof s === "string" ? cmdPickLineTemplate(s) : cmdSetCurrentStyle(s))}
+                  onTogglePin={pinLineStyle}
                 />
               </FieldRow>
               {state.hasSourceDot && (
@@ -735,6 +782,9 @@ const TLMPanelInner = () => {
                     isExpanded={expandedLine === line.lineIndex}
                     isGameHovered={state.hoveredLineInGame === line.lineIndex}
                     isPendingDelete={keyDelete.armed === line.lineIndex}
+                    styleOptions={lineOptions}
+                    templateSaveArmed={state.templateSaveArmedFill ? "" : state.templateSaveArmed}
+                    templateSavedTick={state.templateSavedTick}
                     onToggleExpand={() =>
                       setExpandedLine(expandedLine === line.lineIndex ? -1 : line.lineIndex)
                     }
@@ -768,8 +818,10 @@ const TLMPanelInner = () => {
                     area={area}
                     isExpanded={expandedArea === area.areaIndex}
                     isGameHovered={state.hoveredAreaInGame === area.areaIndex}
-                    areaStyleOptions={areaStyleOptions}
-                    lineStyleOptions={lineStyleOptions}
+                    areaStyleOptions={fillOptions}
+                    lineStyleOptions={fillLineOptions}
+                    templateSaveArmed={state.templateSaveArmedFill ? state.templateSaveArmed : ""}
+                    templateSavedTick={state.templateSavedTick}
                     onToggleExpand={() =>
                       setExpandedArea(expandedArea === area.areaIndex ? -1 : area.areaIndex)
                     }
@@ -787,6 +839,7 @@ const TLMPanelInner = () => {
             <RoadSection state={state} />
             <ClipboardSection state={state} isRoad />
             <PresetSection state={state} isRoad />
+            <TemplateSection state={state} />
             {(state.lines.length > 0 || state.areas.length > 0 || state.vanillaHidden || state.roadHasSettings) && (
               <ResetNodeButton label="road.reset" tooltip="road.reset.tooltip" />
             )}
@@ -829,6 +882,7 @@ const TLMPanelInner = () => {
 
             <ClipboardSection state={state} />
             <PresetSection state={state} />
+            <TemplateSection state={state} />
 
             {(state.lines.length > 0 || state.areas.length > 0 || state.vanillaHidden) && (
               <ResetNodeButton />
@@ -857,6 +911,9 @@ const LineRow = ({
   isExpanded,
   isGameHovered,
   isPendingDelete,
+  styleOptions,
+  templateSaveArmed,
+  templateSavedTick,
   onToggleExpand,
   onCancelPendingDelete,
 }: {
@@ -864,6 +921,9 @@ const LineRow = ({
   isExpanded: boolean;
   isGameHovered: boolean;
   isPendingDelete: boolean;
+  styleOptions: DropdownOption<LineOption>[];
+  templateSaveArmed: string;
+  templateSavedTick: number;
   onToggleExpand: () => void;
   onCancelPendingDelete: () => void;
 }) => {
@@ -893,8 +953,9 @@ const LineRow = ({
         </LineSegCount>
       </LineHeader>
       <LineBody $open={isExpanded}>
-        <StyleSelector line={line} />
+        <StyleSelector line={line} options={styleOptions} />
         <CurvatureInput line={line} />
+        <TemplateSaveRow fill={false} index={line.lineIndex} armed={templateSaveArmed} savedTick={templateSavedTick} />
         {line.segments.map((seg) => (
           <SegmentRowComponent key={`${seg.lineIndex}-${seg.segmentIndex}`} seg={seg} />
         ))}
@@ -916,13 +977,18 @@ const AreaRow = ({
   isGameHovered,
   areaStyleOptions,
   lineStyleOptions,
+  templateSaveArmed,
+  templateSavedTick,
   onToggleExpand,
 }: {
   area: AreaVM;
   isExpanded: boolean;
   isGameHovered: boolean;
-  areaStyleOptions: DropdownOption<number>[];
-  lineStyleOptions: DropdownOption<StyleValue>[];
+  // Both lists start with the fill templates.
+  areaStyleOptions: DropdownOption<FillOption>[];
+  lineStyleOptions: DropdownOption<LineOption>[];
+  templateSaveArmed: string;
+  templateSavedTick: number;
   onToggleExpand: () => void;
 }) => {
   const t = useT();
@@ -995,10 +1061,12 @@ const AreaRow = ({
             <FieldRow>
               <FieldLabel>{t("fill.lineStyle")}</FieldLabel>
               <Dropdown
-                value={area.fillLineStyle as StyleValue}
+                value={area.fillLineStyle as LineOption}
                 options={lineStyleOptions}
-                onChange={(s) => cmdSetAreaFillLineStyle(area.areaIndex, s)}
-                onTogglePin={cmdTogglePinLineStyle}
+                onChange={(s) =>
+                  typeof s === "string" ? cmdApplyFillTemplate(area.areaIndex, s) : cmdSetAreaFillLineStyle(area.areaIndex, s)
+                }
+                onTogglePin={pinLineStyle}
               />
             </FieldRow>
           </>
@@ -1006,13 +1074,16 @@ const AreaRow = ({
           <FieldRow>
             <FieldLabel>{t("area.style")}</FieldLabel>
             <Dropdown
-              value={area.styleId}
+              value={area.styleId as FillOption}
               options={areaStyleOptions}
-              onChange={(s) => cmdSetAreaStyle(area.areaIndex, s)}
-              onTogglePin={cmdTogglePinAreaStyle}
+              onChange={(s) =>
+                typeof s === "string" ? cmdApplyFillTemplate(area.areaIndex, s) : cmdSetAreaStyle(area.areaIndex, s)
+              }
+              onTogglePin={pinAreaStyle}
             />
           </FieldRow>
         )}
+        <TemplateSaveRow fill index={area.areaIndex} armed={templateSaveArmed} savedTick={templateSavedTick} />
         <Tooltip content={area.visible ? t("area.hide.tooltip") : t("area.show.tooltip")}>
           <Btn $full onClick={() => cmdToggleAreaVisible(area.areaIndex)}>
             {area.visible ? <Eye size={12} /> : <EyeOff size={12} />}
@@ -1182,6 +1253,9 @@ const PRESET_NAME_MAX = 48;
 // The preset's button fills its tooltip wrapper, which fills the row.
 const PRESET_BTN_STYLE = { flex: 1, minWidth: 0 };
 
+// The swatch before a template's name on its button.
+const TEMPLATE_SWATCH_STYLE = { flexShrink: 0, marginRight: T.space1 };
+
 // The name field a preset's button turns into while it is renamed. `onDone` gets the name
 // to keep, or null to leave the old one.
 const PresetRenameInput = ({ name, onDone }: { name: string; onDone: (next: string | null) => void }) => {
@@ -1286,6 +1360,123 @@ const PresetSection = ({ state, isRoad = false }: { state: ToolStateVM; isRoad?:
       {state.presetArmed !== "" && (
         <PanelHint>{t(isRoad ? "preset.apply.confirm.road" : "preset.apply.confirm")}</PanelHint>
       )}
+    </>
+  );
+};
+
+// "Save as template" in a line's or a fill's row: keeps the row's settings under the name
+// typed. C# keeps the templates in one file that every city shares, checks every name, and
+// holds the second click of a save under a name that is taken (`armed`, empty for none).
+const TemplateSaveRow = ({ fill, index, armed, savedTick }: { fill: boolean; index: number; armed: string; savedTick: number }) => {
+  const t = useT();
+  const [name, setName] = useState("");
+
+  // A saved template empties the name box.
+  useEffect(() => setName(""), [savedTick]);
+
+  const save = () => (fill ? cmdSaveFillTemplate(index, name) : cmdSaveLineTemplate(index, name));
+  // The save that waits is this row's when its box holds the name it waits for.
+  const isArmed = armed !== "" && armed.toLowerCase() === name.trim().toLowerCase();
+
+  return (
+    <>
+      <PresetRow>
+        <PresetNameInput
+          type="text"
+          value={name}
+          placeholder={t("template.name.placeholder")}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value.slice(0, PRESET_NAME_MAX))}
+          onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
+            if (e.key === "Enter") save();
+          }}
+        />
+        <Tooltip content={t(fill ? "template.save.tooltip.fill" : "template.save.tooltip.line")}>
+          <Btn $armed={isArmed} onClick={save}>
+            <span>{t("template.save")}</span>
+          </Btn>
+        </Tooltip>
+      </PresetRow>
+      {isArmed && <PanelHint>{t("template.save.confirm", { name: armed })}</PanelHint>}
+    </>
+  );
+};
+
+// What a fill template holds, in words: the fill style, or for stripes, grid and chevron
+// the kind, the line style, the angle and the spacing.
+const fillTemplateText = (t: ReturnType<typeof useT>, template: FillTemplateVM): string =>
+  isLineFill(template)
+    ? t("template.fill.lines", { what: areaLabel(t, template), angle: template.fillAngle, spacing: template.fillSpacing.toFixed(1) })
+    : areaLabel(t, template);
+
+// The list of templates, line templates first: a click on one picks it for the next line
+// or fill, as picking it at the top of the "next" style list does; Rename and Delete work
+// as a preset's, with Delete's second click held here.
+const TemplateSection = ({ state }: { state: ToolStateVM }) => {
+  const t = useT();
+  // `${fill ? "fill" : "line"}:${name}`: a line and a fill template may share a name.
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const deleteConfirm = useKeyedConfirm<string>();
+
+  const rows = [
+    ...state.lineTemplates.map((template) => ({
+      key: `line:${template.name}`,
+      fill: false,
+      name: template.name,
+      inUse: state.lineTemplate === template.name,
+      preview: <LineStylePreview style={template.style} width={28} height={8} />,
+      tooltip: t("template.pick.tooltip.line", { what: styleLabel(t, template.style), curv: template.curv }),
+    })),
+    ...state.fillTemplates.map((template) => ({
+      key: `fill:${template.name}`,
+      fill: true,
+      name: template.name,
+      inUse: state.fillTemplate === template.name,
+      preview: <AreaSwatch area={template} size={12} />,
+      tooltip: t("template.pick.tooltip.fill", { what: fillTemplateText(t, template) }),
+    })),
+  ];
+
+  return (
+    <>
+      <SectionTitle>{t("section.templates")}</SectionTitle>
+      {rows.length === 0 && <PanelHint>{t("template.none")}</PanelHint>}
+      {rows.map((row) => (
+        <PresetRow key={row.key}>
+          {renaming === row.key ? (
+            <PresetRenameInput
+              name={row.name}
+              onDone={(next) => {
+                setRenaming(null);
+                // C# refuses an empty name with a message; the same name again is no rename.
+                if (next !== null && next.trim() !== row.name) cmdRenameMarkingTemplate(row.fill, row.name, next);
+              }}
+            />
+          ) : (
+            <Tooltip content={row.tooltip}>
+              <Btn
+                style={PRESET_BTN_STYLE}
+                onClick={() => (row.fill ? cmdPickFillTemplate(row.name) : cmdPickLineTemplate(row.name))}
+              >
+                <SwatchWrap style={TEMPLATE_SWATCH_STYLE}>{row.preview}</SwatchWrap>
+                <PresetName>{row.inUse ? `${row.name} · ${t("template.inUse")}` : row.name}</PresetName>
+              </Btn>
+            </Tooltip>
+          )}
+          <Tooltip content={t("template.rename.tooltip")}>
+            <Btn onClick={() => setRenaming(row.key)}>
+              <span>{t("preset.rename")}</span>
+            </Btn>
+          </Tooltip>
+          <Tooltip content={t(deleteConfirm.armed === row.key ? "template.delete.confirm" : "template.delete.tooltip")}>
+            <Btn
+              $armed={deleteConfirm.armed === row.key}
+              onClick={() => deleteConfirm.press(row.key, () => cmdDeleteMarkingTemplate(row.fill, row.name))}
+            >
+              <Trash size={12} color={T.colorDanger} />
+            </Btn>
+          </Tooltip>
+        </PresetRow>
+      ))}
     </>
   );
 };
@@ -1414,21 +1605,18 @@ const CurvatureInput = ({ line }: { line: LineVM }) => {
   );
 };
 
-// Options are rebuilt on each render so they follow locale changes.
-const StyleSelector = ({ line }: { line: LineVM }) => {
-  const t = useT();
-  const pinned = usePinnedStyles();
-  return (
-    <StyleRow>
-      <Dropdown
-        value={line.style as StyleValue}
-        options={makeLineStyleOptions(t, pinned.lineStyles)}
-        onChange={(s) => cmdSetLineStyle(line.lineIndex, s)}
-        onTogglePin={cmdTogglePinLineStyle}
-      />
-    </StyleRow>
-  );
-};
+// The line's style list: a style sets the line's style, a line template at the top its style
+// and curvature. The panel rebuilds the options on each render, so they follow locale changes.
+const StyleSelector = ({ line, options }: { line: LineVM; options: DropdownOption<LineOption>[] }) => (
+  <StyleRow>
+    <Dropdown
+      value={line.style as LineOption}
+      options={options}
+      onChange={(s) => (typeof s === "string" ? cmdApplyLineTemplate(line.lineIndex, s) : cmdSetLineStyle(line.lineIndex, s))}
+      onTogglePin={pinLineStyle}
+    />
+  </StyleRow>
+);
 
 const SegmentRowComponent = ({ seg }: { seg: SegmentVM }) => {
   const t = useT();

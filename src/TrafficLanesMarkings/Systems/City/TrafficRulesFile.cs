@@ -97,18 +97,29 @@ namespace TrafficLanesMarkings.Systems.City
         /// <summary>One file per city name.</summary>
         public static string PathFor(string cityName)
         {
+            string name = FileNameOf(cityName);
+            // "nul.traffic-rules.txt" is the device to Windows, not a file.
+            if (MarkingPresetFile.IsDeviceName(name)) name = "_" + name;
+            return Path.Combine(Folder, name + ".traffic-rules.txt");
+        }
+
+        /// <summary>A city's name as the start of a file name: characters a file name cannot
+        /// hold are replaced, and a city without a name is "City". Also the markings export's
+        /// (<see cref="CityMarkings.PathFor"/>).</summary>
+        internal static string FileNameOf(string cityName)
+        {
             char[] invalid = Path.GetInvalidFileNameChars();
             var clean = new StringBuilder();
             foreach (char c in cityName ?? "")
                 clean.Append(Array.IndexOf(invalid, c) >= 0 ? '_' : c);
             string name = clean.ToString().Trim();
             if (name.Length == 0) name = "City";
-            return Path.Combine(Folder, name + ".traffic-rules.txt");
+            return name;
         }
 
         private static string F(float value) => value.ToString("R", CultureInfo.InvariantCulture);
 
-        private static StringBuilder Add(StringBuilder text, float3 value)
+        internal static StringBuilder Add(StringBuilder text, float3 value)
             => text.Append(' ').Append(F(value.x)).Append(' ').Append(F(value.y)).Append(' ').Append(F(value.z));
 
         public void Write(string path)
@@ -173,7 +184,27 @@ namespace TrafficLanesMarkings.Systems.City
 
         private static float P(string token) => float.Parse(token, NumberStyles.Float, CultureInfo.InvariantCulture);
 
-        private static float3 P3(string[] t, int at) => new float3(P(t[at]), P(t[at + 1]), P(t[at + 2]));
+        internal static float3 P3(string[] t, int at) => new float3(P(t[at]), P(t[at + 1]), P(t[at + 2]));
+
+        /// <summary>A road as the file names it: the positions of its two ends, the middle of
+        /// its curve and the name of its road type. False for one that cannot be named (it is
+        /// being removed, or is not a whole road).</summary>
+        internal static bool TryDescribe(EntityManager em, PrefabSystem prefabs, Entity entity, out EdgeRecord record)
+        {
+            record = default;
+            if (!em.Exists(entity) || !em.HasComponent<Edge>(entity) || !em.HasComponent<Curve>(entity) || !em.HasComponent<PrefabRef>(entity) || em.HasComponent<Deleted>(entity))
+                return false;
+            Edge ends = em.GetComponentData<Edge>(entity);
+            if (!em.HasComponent<Node>(ends.m_Start) || !em.HasComponent<Node>(ends.m_End)) return false;
+            record = new EdgeRecord
+            {
+                start = em.GetComponentData<Node>(ends.m_Start).m_Position,
+                end = em.GetComponentData<Node>(ends.m_End).m_Position,
+                middle = MathUtils.Position(em.GetComponentData<Curve>(entity).m_Bezier, 0.5f),
+                prefab = prefabs.GetPrefabName(em.GetComponentData<PrefabRef>(entity).m_Prefab),
+            };
+            return true;
+        }
 
         /// <summary>Reads a file written by <see cref="Write"/>. Throws FormatException, with
         /// a message for the log, for anything that is not one.</summary>
@@ -182,7 +213,9 @@ namespace TrafficLanesMarkings.Systems.City
             string[] lines = File.ReadAllLines(path, Encoding.UTF8);
             if (lines.Length < 2 || lines[0].Trim() != kHeader || !lines[1].StartsWith("version "))
                 throw new FormatException("not a TLM traffic rules file");
-            int version = I(lines[1].Substring(8).Trim());
+            // TryParse: a number too large for an int is not a file of ours either.
+            if (!int.TryParse(lines[1].Substring(8).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int version))
+                throw new FormatException("not a TLM traffic rules file");
             if (version < 1 || version > kFileVersion)
                 throw new FormatException($"file version {version} is not one this version of the mod reads (up to {kFileVersion})");
 
@@ -284,20 +317,10 @@ namespace TrafficLanesMarkings.Systems.City
             {
                 if (edgeIds.TryGetValue(entity, out int id)) return id;
                 id = -1;
-                if (em.Exists(entity) && em.HasComponent<Edge>(entity) && em.HasComponent<Curve>(entity) && em.HasComponent<PrefabRef>(entity) && !em.HasComponent<Deleted>(entity))
+                if (TryDescribe(em, prefabs, entity, out EdgeRecord record))
                 {
-                    Edge ends = em.GetComponentData<Edge>(entity);
-                    if (em.HasComponent<Node>(ends.m_Start) && em.HasComponent<Node>(ends.m_End))
-                    {
-                        id = data.edges.Count;
-                        data.edges.Add(new EdgeRecord
-                        {
-                            start = em.GetComponentData<Node>(ends.m_Start).m_Position,
-                            end = em.GetComponentData<Node>(ends.m_End).m_Position,
-                            middle = MathUtils.Position(em.GetComponentData<Curve>(entity).m_Bezier, 0.5f),
-                            prefab = prefabs.GetPrefabName(em.GetComponentData<PrefabRef>(entity).m_Prefab),
-                        });
-                    }
+                    id = data.edges.Count;
+                    data.edges.Add(record);
                 }
                 edgeIds.Add(entity, id);
                 return id;
@@ -539,9 +562,13 @@ namespace TrafficLanesMarkings.Systems.City
             _endsNode = Entity.Null;
         }
 
-        private Entity NodeOf(int index) => index >= 0 && index < _nodes.Length && _em.Exists(_nodes[index]) ? _nodes[index] : Entity.Null;
+        /// <summary>The junction found for the file's junction of this index, or Null. Public,
+        /// as <see cref="EdgeOf"/>, for the markings import, which finds its junctions and
+        /// roads through this class (<see cref="CityMarkingsImporter"/>).</summary>
+        public Entity NodeOf(int index) => index >= 0 && index < _nodes.Length && _em.Exists(_nodes[index]) ? _nodes[index] : Entity.Null;
 
-        private Entity EdgeOf(int index) => index >= 0 && index < _edges.Length && _em.Exists(_edges[index]) ? _edges[index] : Entity.Null;
+        /// <summary>The road found for the file's road of this index, or Null.</summary>
+        public Entity EdgeOf(int index) => index >= 0 && index < _edges.Length && _em.Exists(_edges[index]) ? _edges[index] : Entity.Null;
 
         private bool Meets(Entity node, Entity edge)
         {

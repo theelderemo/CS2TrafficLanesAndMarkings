@@ -177,7 +177,7 @@ export interface CityResultVM {
   a: number;
   b: number;
   detail: string;  // a file path, or an error text
-  error: string;   // for a failure: "noFile", "io" or "format"
+  error: string;   // for a failure: "noFile", "io", "format" or "markingsFormat"
   serial: number;
 }
 
@@ -188,6 +188,7 @@ export interface CityWindowVM {
   busy: boolean;       // a maintenance action is running
   result: CityResultVM;
   filePath: string;    // where Export writes and Import reads
+  markingsFilePath: string;  // the same for Export markings and Import markings
 }
 
 // Keys of the maintenance actions (kMaintenanceKeys in TLMUISystem.City.cs).
@@ -198,6 +199,8 @@ export const MAINTENANCE_ACTIONS = [
   "resetMarkings",
   "export",
   "import",
+  "exportMarkings",
+  "importMarkings",
 ] as const;
 export type MaintenanceAction = (typeof MAINTENANCE_ACTIONS)[number];
 
@@ -209,6 +212,7 @@ const NO_CITY: CityWindowVM = {
   busy: false,
   result: NO_RESULT,
   filePath: "",
+  markingsFilePath: "",
 };
 const CITY_BINDING = bindValue<CityWindowVM>(BINDING_GROUP, "GetCityWindow", NO_CITY);
 

@@ -51,7 +51,7 @@ namespace TrafficLanesMarkings.Utilities
         /// <summary>Longest name a preset is saved under.</summary>
         public const int kMaxNameLength = 48;
         private const string kHeader = "TLM marking preset";
-        private static readonly char[] kSeparators = { ' ', '\t' };
+        internal static readonly char[] kSeparators = { ' ', '\t' };
 
         /// <summary>The mod's own folder under the game's user data path, next to the traffic
         /// rules (TrafficRules.Folder).</summary>
@@ -68,12 +68,33 @@ namespace TrafficLanesMarkings.Utilities
         }
 
         /// <summary>A name as typed, trimmed. False for one a preset cannot be saved under: an
-        /// empty one, one longer than <see cref="kMaxNameLength"/>, or one with a character a
-        /// file name cannot hold.</summary>
+        /// empty one, one longer than <see cref="kMaxNameLength"/>, one with a character a
+        /// file name cannot hold, or a device name of Windows (<see cref="IsDeviceName"/>).</summary>
         public static bool TryCleanName(string typed, out string name)
         {
             name = (typed ?? "").Trim();
-            return name.Length > 0 && name.Length <= kMaxNameLength && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+            return name.Length > 0 && name.Length <= kMaxNameLength && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+                && !IsDeviceName(name);
+        }
+
+        private static readonly string[] kDeviceNames = { "CON", "PRN", "AUX", "NUL" };
+
+        /// <summary>Whether Windows reads a file of this name as a device, not as a file: CON,
+        /// PRN, AUX, NUL, COM1 to COM9 and LPT1 to LPT9, in any capitals. What follows the
+        /// first dot does not count to Windows ("nul.txt" is the device too), so it does not
+        /// count here, and the extension a file gets later does not make the name safe.</summary>
+        public static bool IsDeviceName(string name)
+        {
+            string stem = name ?? "";
+            int dot = stem.IndexOf('.');
+            if (dot >= 0) stem = stem.Substring(0, dot);
+            stem = stem.Trim();
+            for (int i = 0; i < kDeviceNames.Length; i++)
+            {
+                if (string.Equals(stem, kDeviceNames[i], StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return stem.Length == 4 && stem[3] >= '1' && stem[3] <= '9'
+                && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase));
         }
 
         private static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
@@ -91,6 +112,16 @@ namespace TrafficLanesMarkings.Utilities
             text.Append(kHeader).Append('\n');
             text.Append("version ").Append(N(kFileVersion)).Append('\n');
             text.Append("kind ").Append(markings.isRoad ? "road" : "junction").Append('\n');
+            AppendRecords(text, markings);
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, text.ToString(), new UTF8Encoding(false));
+        }
+
+        /// <summary>The records of one junction's or road's markings, from "hide" on: all of a
+        /// preset file after its three header lines. The export of a city's markings
+        /// (Systems.City.CityMarkings) writes the same records for each junction and road.</summary>
+        internal static void AppendRecords(StringBuilder text, MarkingClipboard markings)
+        {
             text.Append("hide ").Append(B(markings.hideGameMarkings)).Append('\n');
             if (markings.isRoad)
             {
@@ -146,8 +177,6 @@ namespace TrafficLanesMarkings.Utilities
                 var choice = markings.edgeLines[i];
                 text.Append("gameline ").Append(F(choice.lateralM)).Append(' ').Append(N((int)choice.mode)).Append(' ').Append(N(choice.style)).Append('\n');
             }
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, text.ToString(), new UTF8Encoding(false));
         }
 
         private static int I(string token) => int.Parse(token, NumberStyles.Integer, CultureInfo.InvariantCulture);
@@ -209,7 +238,7 @@ namespace TrafficLanesMarkings.Utilities
                 if (line.Length == 0) continue;
                 try
                 {
-                    ReadLine(data, line.Split(kSeparators, StringSplitOptions.RemoveEmptyEntries));
+                    ReadRecord(data, line.Split(kSeparators, StringSplitOptions.RemoveEmptyEntries));
                 }
                 catch (Exception e) when (e is FormatException || e is OverflowException || e is IndexOutOfRangeException)
                 {
@@ -221,7 +250,11 @@ namespace TrafficLanesMarkings.Utilities
             return data;
         }
 
-        private static void ReadLine(MarkingClipboard data, string[] t)
+        /// <summary>Reads one record written by <see cref="AppendRecords"/>, split at
+        /// <see cref="kSeparators"/>, into <paramref name="data"/>, whose kind (junction or
+        /// road) is set already. Throws FormatException, OverflowException or
+        /// IndexOutOfRangeException for a line that is not one.</summary>
+        internal static void ReadRecord(MarkingClipboard data, string[] t)
         {
             switch (t[0])
             {
