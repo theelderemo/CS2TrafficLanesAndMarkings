@@ -4,7 +4,7 @@
 	<!--Name of the mod to display to players-->
 	<DisplayName Value="Traffic, Lanes &amp; Markings" />
 	<!--Short description of the mod-->
-	<ShortDescription Value="Road-marking editor for intersections plus automatic edge and parking markings. Traffic and lane tools are planned." />
+	<ShortDescription Value="Traffic lights, lane connectors, lane arrows, priority signs, speed limits, restrictions and a road marking editor, in one mod." />
 	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
 	<LongDescription>
 # Traffic, Lanes &amp; Markings (TLM)
@@ -18,7 +18,7 @@ This mod does not play well with other mods that touch any of the same logic, su
 This list will update as more conflicts are detected. The mod scans for conflicting mods upon load, and will notify you of a conflict. 
 Burn your other traffic mods. You only need this one. (see roadmap at the bottom)
 
-> **Bonus fix included.** While building TLM I ran into the crash where you immediatly crash to desktop with no error message or logs, and managed to trace it through decomps and other bs, found the bug itself lives in the base vanilla game itself and can hit any city, with or without mods. It is most likely the reason for the last three or so years, we have had random crashes, losing hours of unsaved cities. TLM kind of patches it, by adding, in a way, putting a safety net around the vanilla code itself. You get that fix just by having the mod installed.
+> **Bonus fix included.** While building TLM I ran into the crash where you immediately crash to desktop with no error message or logs. The bug lives in the base vanilla game itself and can hit any city, with or without mods. It is most likely the reason that for the last three or so years we have had random crashes, losing hours of unsaved cities. TLM puts a safety net around it. You get that fix just by having the mod installed.
 
 Click the TLM button in the top left row of the game to open the tool box. Every tool has its own button, its own hotkey, and a hints.
 
@@ -60,7 +60,7 @@ A City settings window, saved with each city:
 
 - **Policies**
   - add traffic lights automatically, or never
-  -turning lanes at every junction
+  - turning lanes at every junction
   - U turns, lane changing and turn on red
   - priority signs that also count at traffic lights
   - private cars and trucks kept off bus lanes.
@@ -100,62 +100,32 @@ A City settings window, saved with each city:
 
 ## Other important stuff
 - **Built for game version 1.7.0f1.** 
-- **Zero Silent Conflicts:** TLM scans on load and warns you if another mod replaces the same game systems. If you run it alongside another mod sharing the same mod options, **TLM will flat-out refuse to run and tell you exactly why** instead of letting two mods quietly chew your save file into confetti.
-- **Vanilla Parity:** Any junction without custom Lane Connectors is built identically to vanilla. Standard traffic light toggles use the game's own flags and leave no extra junk behind.
-- **Patch-Day Eject** Did a surprise game update obliterate the lane system while you're mid build? Flip the Use Vanilla Lane System setting to hand lane construction right back to vanilla (turning Lane Connectors off) so your city keeps running until a hotfix lands.
+- **Zero Silent Conflicts:** TLM scans on load and warns you if another mod replaces the same parts of the game. If you run it alongside another mod sharing the same mod options, **TLM will flat-out refuse to run and tell you exactly why** instead of letting two mods quietly chew your save file into confetti.
+- **Vanilla Parity:** Any junction without custom Lane Connectors is built identically to vanilla. Standard traffic light toggles work like the game's own traffic light option and leave no extra junk behind.
+- **Patch-Day Eject** Did a surprise game update obliterate the lane system while you're mid build? Flip the emergency setting (how to is in [features](https://github.com/theelderemo/CS2TrafficLanesAndMarkings/blob/main/features.md), under Compatibility and safety) to hand lane building right back to vanilla (turning the lane tools off) so your city keeps running until a hotfix lands.
 - **A vehicle ban is absolute.** A banned vehicle cannot reach buildings that are only on that road. Ban trucks on a shopping street and its shops get no deliveries.
 - **Found a bug?** Attach `Logs/TrafficLanesMarkings.Mod.log` to your report.
 
 ## Roadmap
 
-This is a quick rundown of work to do and whats coming. For a full list, see features.
+This is a quick rundown of whats coming, roughly in the order it will be worked on. For the full list, see [features](https://github.com/theelderemo/CS2TrafficLanesAndMarkings/blob/main/features.md).
 
-* **Traffic lights**
-  * Separate signals for bus and tram lanes.
-  * Pedestrian lights that follow the vehicle lights by themselves.
-  * More ways for a step to end early, with a sensitivity setting.
-  * Merging junction groups, and protecting timed junctions from losing their lights by accident.
-* **Lanes and junctions**
-  * Lane Connectors for tram, train and metro tracks.
-  * An underground view in every tool.
-  * Emergency vehicles on a call ignoring lane connectors.
-  * A notice when rules are dropped because a road changed.
-* **Roads and routes**
-  * **Roundabout Builder**: drag a size on any junction and get a finished roundabout, with lanes, lane connectors, yield signs and a painted centre apron.
-  * Dragging the ends of a route in Adjust Roads.
-  * More high priority road and roundabout rules: exit lanes, half rings, no parking on the roads leading in.
-  * Citywide policies for high priority roads and roundabouts.
-* **Highways**
-  * Vehicles moving over for their exit a few junctions early.
-  * Overhead sign gantries built from your road names and lanes.
-* **Network editing**
-  * Add, remove, merge and split nodes.
-  * Line up nodes straight or in a circle, and even out slopes.
-  * Smooth curves, loops, connections and parallel roads.
-  * Reshaping junctions and road ends, including sloped junctions.
-  * Locking or unlocking roads, including those that belong to buildings, and flipping asymmetric roads.
-* **Road dressing**, without a new road asset
-  * Streetlight model, side and spacing.
-  * Swapping, moving or removing bridge pillars.
-  * Guardrails, sound barriers and fences per side.
-  * Hiding overhead tram and train wires.
-* **Marking editor**
-  * Crosswalk styles: zebra, ladder, chess board and more.
-  * Text and symbols: speed numbers, BUS, bicycle, arrows.
-  * Bollards, props and trees along a line.
-  * Dragging anchor dots with the mouse, and fills that survive Move It.
-  * Templates, whole junction presets, copy and paste, export and import.
-  * Painted arrows for merging lanes and added U turns.
-* **City tools**
-  * Toggle Despawn, despawn by vehicle type, reset stuck vehicles.
-  * Export and import to a file you choose, and into another city.
-  * Defaults for every new city.
-  * Reckless drivers and driving styles.
-  * Parking and transit info views.
-* **Interface**
-  * A hotkey for the tool box, and tooltips that show your key bindings.
-  * Locking the tool box, interface scale, window transparency.
-  * A short guide the first time you open each tool.
+1. **Marking copy, paste and presets**: templates, whole junction presets, export and import.
+2. **Crosswalk styles**: zebra, ladder, chess board and more.
+3. **Interface**: a hotkey for the tool box, tooltips that show your key bindings, locking the tool box, interface scale, window transparency, and a short guide the first time you open each tool.
+4. **Underground view** in every tool.
+5. **Lane Connectors for tracks**: tram, train and metro.
+6. **Traffic lights**: pedestrian lights that follow the vehicle lights by themselves, separate signals for bus and tram lanes, more ways for a step to end early, merging junction groups, and lights you control on level crossings.
+7. **City tools**: Toggle Despawn, despawn by vehicle type, reset stuck vehicles, a notice when rules are dropped because a road changed, export and import to a file you choose and into another city, defaults for every new city.
+8. **Roundabout Builder**: drag a size on any junction and get a finished roundabout, with lanes, lane connectors, yield signs and a painted centre apron.
+9. **Routes and roundabouts**: exit lanes, half rings, no parking on the roads leading in, dragging the ends of a route in Adjust Roads, citywide policies for high priority roads and roundabouts.
+10. **Marking editor, round two**: dragging anchor dots with the mouse, fills that survive Move It, painted arrows for merging lanes and added U turns, colour and width per line, text and symbols (speed numbers, BUS, bicycle, arrows), bollards, props and trees along a line, raised islands.
+11. **Network editing**: add and remove nodes, intersect crossing roads, parallel roads, smooth curves, loops and connections.
+12. **More network editing**: line up nodes straight or in a circle, even out slopes, merge and split nodes, flip asymmetric roads, unlock roads including those that belong to buildings.
+13. **Junction shaping**: reshaping junctions and road ends, including sloped junctions.
+14. **Driving behaviour**: vehicles moving over for their exit a few junctions early, highway lane rules, emergency vehicles on a call ignoring lane connectors, reckless drivers and driving styles, a "discouraged" option for vehicle restrictions, and restrictions for bicycles.
+15. **Road dressing**, without a new road asset: streetlight model, side and spacing, swapping, moving or removing bridge pillars, guardrails, sound barriers and fences per side, hiding overhead tram and train wires.
+16. **Later**: parking and transit info views, signals at train and metro junctions, overhead sign gantries built from your road names and lanes.
 
 ## Credits
 These mods either inspired, or helped shape TLM:
@@ -164,7 +134,7 @@ These mods either inspired, or helped shape TLM:
 * **G87** for the marking packs the styles are built on.
 * **Traffic Manager: President Edition** and **Intersection Marking Tool**.
 * **TrafficToolEssentials** (ZessonsDE)
-* ***RoadBuilder** (JadHajjar)
+* **RoadBuilder** (JadHajjar)
 
 	</LongDescription>
 	<!--Thumbnail-->
@@ -201,8 +171,11 @@ These mods either inspired, or helped shape TLM:
 
 First release of Traffic, Lanes &amp; Markings, based on Town Road Lane 2.5.0 by mxerf.
 
-- New mod identity: name, settings file, log file and UI module.
-- Targets Cities: Skylines II 1.7.0f1.
+- Traffic tools: traffic lights (toggle, manual and timed), junction restrictions, lane connectors, lane arrows, priority signs, speed limits, parking and vehicle restrictions, and Adjust Roads.
+- City settings: policies, switching a tool off per city, maintenance, and export and import of traffic rules.
+- Markings: the editor for junctions and roads, automatic markings, and paint that follows your traffic rules.
+- Its own name, settings file and log file.
+- Built for Cities: Skylines II 1.7.0f1.
 - Warns and switches itself off when the original Town Road Lane is also installed.
 - Does not read saves made with the original mod.
 	</ChangeLog>

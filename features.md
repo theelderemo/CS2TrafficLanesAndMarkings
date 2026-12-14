@@ -1,5 +1,7 @@
 # Traffic, Lanes & Markings — Features
 
+Everything TLM does today, in detail, and what is planned. The [README](README.md) has the short version.
+
 ## Implemented
 
 ### Tool box and interface
@@ -17,17 +19,17 @@
 - Toggle Traffic Lights (`Ctrl+Shift+T`)
   - Click a junction to add or remove its traffic lights. Adding lights also clears an all-way stop.
   - Icons on nearby junctions: lights, no lights, locked.
-  - Level crossings and roundabouts are refused with a message (game rules).
-  - Uses the game's own road-upgrade flags.
-  - The tool also remembers its choice on the junction. Lights you removed stay away when a road there is upgraded later; lights you added are left alone by the "automatically add traffic lights" policy. Junctions toggled before this existed behave as before.
-  - Junctions of tram tracks alone can be toggled too (the game allows traffic lights there). Train and metro junctions cannot: the game has no signals for them to switch (3.6).
+  - Level crossings keep their signals and roundabouts have none; a click on either is refused with a message.
+  - Works the same way as the game's own traffic light option on the road tools.
+  - The tool also remembers its choice on the junction. Lights you removed stay away when a road there is upgraded later; lights you added are left alone by the "automatically add traffic lights" policy. Junctions toggled with an earlier version behave as before.
+  - Junctions of tram tracks alone can be toggled too. Train and metro junctions cannot yet (planned).
   - Removing a junction's lights also removes its manual setting or timed program.
 - Manual Traffic Lights (`Ctrl+Shift+N`)
   - Click a junction with traffic lights: it comes under your control with the lights it shows at that moment.
   - Every road shows a light for each way through the junction that exists there (left, ahead, right, U-turn) and one for its pedestrian crossing. Click a light to switch it between red and green.
   - A light that goes from green to red shows amber and then all-red first, exactly as the game changes its own lights.
   - The junction stays as you set it when the tool closes, and is saved with the city. The AUTO icon in its middle, or `Delete`, gives it back to the game.
-  - Not on level crossings and moveable bridges, nor on a junction with a timed program.
+  - Not on moveable bridges, nor on a junction with a timed program. Not on level crossings yet (planned).
 - Timed Traffic Lights (`Ctrl+Shift+G`)
   - Click a junction with traffic lights; a window opens with its program.
   - Presets fill in a program in one click: *Opposite roads* (opposite roads go ahead together with the turn to the kerb side, then their turns across the road get a protected step), *One road at a time* (split phasing), or an empty two-step program. *Add pedestrian step* adds a step where every crossing is green and all vehicles wait (scramble), to either.
@@ -37,11 +39,11 @@
   - Times are game time: the program keeps pace with traffic at every game speed and stands still while the game is paused.
   - Groups: *Add junctions*, then click other junctions with lights; they switch together on one timeline. A junction without a program joins with every light red; one with a timed program needs as many steps. Steps added, removed or moved are changed at every junction of the group; the lights are each junction's own. *Leave group* keeps the junction's program, stopped. When the leading junction loses its lights or is bulldozed, the next one leads.
   - Copy, Paste, Rotate: copy a program and paste it on a junction with as many roads, road by road clockwise; the rotate buttons move every road's lights to the next road round.
-  - `Delete` or *Remove* takes the program away. Removing the junction's lights does the same. A road removed from the junction drops its lights (one line in the log); a road added is red in every step until you set it.
+  - `Delete` or *Remove* takes the program away. Removing the junction's lights does the same. A road removed from the junction drops its lights; a road added is red in every step until you set it.
   - Markers on junctions under manual control (amber) and with a program (blue stopped, green running), also as a persistent overlay (options, Overlays).
-  - Saved with the city; survives a rebuild of the junction's lanes (another tool changing a rule there) and an upgrade of its roads. Switching a light never rebuilds lanes.
+  - Saved with the city. A program stays when other rules are changed at the junction and when its roads are upgraded.
   - Feature switch in City settings: off, every junction runs the game's own cycle; programs and manual settings are kept.
-  - The light props at the junction follow the program, but they have one vehicle light per road: a road with a green turn and a red ahead shows green on its pole.
+  - The signal posts at the junction follow the program, but each road has one vehicle light: a road with a green turn and a red ahead shows green on its post.
 - Remove all traffic lights (options, Maintenance): one button with a confirmation; level crossings keep their signals.
 - Junction Restrictions (`Ctrl+Shift+J`)
   - Select a junction; a row of icons appears across every road entering it, one per rule that applies there.
@@ -56,10 +58,10 @@
   - Select a junction, click an incoming lane, then click the outgoing lanes it may lead to.
   - A lane with connectors leads only where they go; a lane without keeps the game's connections.
   - Every existing connection is drawn: yours in the lane's colour, the game's thin and grey.
-  - Red marks a lane nothing leads into or out of, and a connector the game could not build.
+  - Red marks a lane nothing leads into or out of, and a connector that could not be built.
   - Stay In Lane (`Ctrl+S`): every lane straight ahead only; press again to cycle both directions, one, the other, none. Junctions of up to four roads.
   - `Delete` removes the junction's connectors.
-  - Works on junctions, bends and points where the road changes. Car lanes only; not on roundabouts.
+  - Works on junctions, bends and points where the road changes. Not on roundabouts. Car lanes only for now; tram, train and metro tracks are planned.
   - Saved with the city. Connectors of a road that is bulldozed or changes its lanes are dropped.
 - Lane Arrows (`Ctrl+Shift+A`)
   - Select a junction; each incoming lane shows a button for every direction a road leaves in: left, ahead, right.
@@ -68,7 +70,7 @@
   - A direction no lane allows is closed to that approach. A U-turn needs the arrow on its side and is never added.
   - `Delete` removes the junction's arrows.
   - Arrows are kept when another road of the junction changes; they are dropped only when the lane's own road is bulldozed or changes its lanes.
-  - Where your arrows leave no lane turning left (or right) although a road leaves that way, the game puts up its own "no left turn" ("no right turn") sign at that approach. Existing junctions get it the next time they are rebuilt.
+  - Where your arrows leave no lane turning left (or right) although a road leaves that way, the game puts up its own "no left turn" ("no right turn") sign at that approach. Existing junctions get it the next time something changes there.
 - Dedicated turning lanes (in Lane Arrows)
   - `Ctrl+D` gives every approach of the selected junction separate lanes for turning and for going straight on; `Alt`+click a lane's button does one approach.
   - Press again for the next layout; after the last, back to the game's arrows.
@@ -84,12 +86,12 @@
   - Along a road. `Shift`+click a sign icon: that road gets priority and every side road yields, at each junction along the street the road belongs to (the street as the game names it). `Shift`+`Ctrl`+click: stop signs on the side roads. Rings show the junctions while `Shift` is held. Junctions with traffic lights are skipped, and so are the two ends of the street.
   - In a North American city the icons show the yield sign as it looks there (red triangle, white centre) and priority as a through-road pictogram, since there is no priority diamond. Icons only; the sign posts are the game's.
 - Speed Limits (`Ctrl+Shift+L`)
-  - A small window opens with the tool: pick a speed, then click a road, a track or its icon on the map to set that limit. The window can be dragged.
+  - A small window opens with the tool: pick a speed, then click a road, a track or its icon on the map to set that limit. The window can be dragged, and remembers where you left it.
   - Every road and track near the camera shows its speed: grey = the road's own, red = set by you.
   - Road or lane: the Road / Lane buttons choose whether a click sets every lane or one lane. Hold `Ctrl` to switch for a moment. In lane mode the road under the cursor shows one icon per lane; click the lane itself or its icon.
   - Shift+click applies to the whole stretch between two junctions. Rings show the stretch while `Shift` is held.
   - Shift+Alt+click applies to the whole named street, the street as the game names it, in road and lane mode. Rings show it while the keys are held.
-  - Road type, the third mode button: click a road to make that speed the city's default for every road of its type that has no limit of its own. Road's own in this mode removes the default again. Green icons show the roads that follow a type default; the roads change over the next seconds, a hundred per frame. Saved with the city; the type is stored by its name, so it survives a change of your mod list.
+  - Road type, the third mode button: click a road to make that speed the city's default for every road of its type that has no limit of its own. Road's own in this mode removes the default again. Green icons show the roads that follow a type default; the roads change over the next few seconds. Saved with the city, and it survives a change of your mod list.
   - No limit: vehicles run at their own top speed (meant for high-speed rail).
   - Road's own removes your limit.
   - km/h or mph, switched in the window or in the options. Speeds on offer: 10–140 km/h in tens, 5–90 mph in fives.
@@ -98,7 +100,6 @@
   - Keys: `=` and `-` step the speed, `/` picks no limit, `Delete` picks the road's own speed.
   - Works on roads and on train, tram and metro tracks. A tram track inside a road follows the road.
   - Underground: the game's elevation keys (Page Down / Page Up by default) or the Underground button in the window switch to the underground view; the icons and clicks then reach tunnels and metro tracks instead of the surface.
-  - The window remembers where you dragged it.
   - Vehicles already on their way over a road whose limit you changed are sent for a new route from where they are.
   - The game does the rest from the limit: its speed signs where the speed changes, route planning (slower roads are less attractive), and district speed policies on top.
   - Saved with the city. A limit survives the road being cut by a new junction and being upgraded to another road type; limits on single lanes are dropped when an upgrade changes the lanes.
@@ -109,15 +110,15 @@
   - Taxis and other vehicles can still stop at the kerb to let people in and out.
   - Roads without roadside parking have no icons. The persistent overlay shows only the bans.
   - Saved with the city. A ban survives the road being cut by a new junction.
-  - Works with either lane system, so the hidden `UseVanillaLaneSystem` switch does not turn it off.
+  - Keeps working when the lane tools are switched off with the emergency setting (see Compatibility and safety).
 - Vehicle Restrictions (`Ctrl+Shift+V`)
   - Point at a road: it shows a row of six vehicle icons for each direction. Click an icon to ban that kind of vehicle there; click again to allow it.
   - The kinds: cars (with motorbikes), taxis, buses, trucks (delivery and work vehicles), services (road maintenance, garbage, post, hearses), emergency (ambulance, fire, police).
   - A row covers the lanes of one direction that lie side by side and are alike. A bus lane, or any lane of another type, has its own row.
   - Shift+click does the same along the whole stretch between two junctions.
-  - A ban is absolute, not a penalty: the game's route planner will not send a banned vehicle over those lanes at all, so it cannot reach buildings that are only on that road either. There is no "discouraged" middle state: the game's only per-vehicle penalties follow engine, size and speed, not these six kinds (3.10).
+  - A ban is absolute, not a penalty: a banned vehicle is never routed over those lanes, so it cannot reach buildings that are only on that road either. A softer "discouraged" setting is planned.
   - Vehicles already on their way over lanes you just restricted are sent for a new route from where they are; vehicles elsewhere keep theirs.
-  - Bicycles are not affected.
+  - Bicycles are not affected yet (planned).
   - A red marker shows every road with restrictions; the persistent overlay shows the markers.
   - Saved with the city. Survives the road being cut by a new junction; dropped when an upgrade changes the road's lanes.
 - Adjust Roads (`Ctrl+Shift+R`)
@@ -130,12 +131,12 @@
   - Speed limit for such a ring, from its radius, shown on the button before it is applied, rounded down to a speed the Speed Limits tool offers; only offered when it is slower than the ring's roads already are.
   - Clear the route removes every TLM rule on the route's roads and at the junctions along it; Clear traffic lights gives their traffic lights back to the game (manual settings and timed programs go). Both ask for a second click.
   - Junctions with traffic lights, level crossings and roundabouts the game built are left out of the signs and the high-priority road. Parts whose tool is switched off for the city are left out. The window says what was changed and what was skipped, and why.
-  - Everything one click does is rebuilt in one go. Nothing is stored for the route itself.
+  - The route itself is not saved; the rules it applied are.
 
 ### City settings
 
 - A button at the end of the tool box (only while a city is loaded) opens the City settings window: three tabs, dragged by its title bar. What is set here belongs to the city and is saved with it; a city saved before this existed loads with everything on.
-- Policies tab: city-wide rules that the tools override per junction or road. Changing one rebuilds the junctions it affects, a hundred per frame, and leaves nothing behind when it is switched back.
+- Policies tab: city-wide rules that the tools override per junction or road. A change takes a few seconds to spread over a large city, and switching a policy back leaves nothing behind.
   - Automatically add traffic lights (on): off means junctions the game would give lights are built without them, and existing ones lose the lights nobody chose. Lights added with the tool stay; level crossings and moveable bridges keep their signals. A road-tool preview can still show lights that the built junction will not have.
   - Priority signs count at traffic lights (off): lets Priority Signs work on junctions with lights, and adding lights no longer removes the signs. The lights still decide who may go; the signs decide who gives way between movements that have green together, such as a turn across oncoming traffic. Nobody halts at a stop sign there.
   - Dedicated turning lanes (off): every road entering a junction gets the first turning-lane layout, where it has at least two lanes and two directions. Your own lane arrows and lane connectors win. Not on highways.
@@ -143,16 +144,16 @@
   - Lane changing while going straight on (off).
   - Turn on red (off), and Turn on red, across the road (off; only from a one-way road into a one-way road).
   - The junction policies apply at real junctions, not where a road only bends or changes type. The last four belong to Junction Restrictions and rest while that tool is switched off.
-  - Private cars and trucks may not use bus lanes (off, under "On roads"): the game only makes bus lanes cost private traffic extra; with the policy on, cars, delivery and work vehicles are not routed over them at all. Taxis, buses, service and emergency vehicles keep their access. Takes effect over a few seconds; vehicles already on their way finish their trip. Belongs to Vehicle Restrictions and rests while that tool is switched off.
+  - Private cars and trucks may not use bus lanes (off, under "On roads"): the game only discourages private traffic from bus lanes; with the policy on, cars, delivery and work vehicles never use them. Taxis, buses, service and emergency vehicles keep their access. Takes effect over a few seconds; vehicles already on their way finish their trip. Belongs to Vehicle Restrictions and rests while that tool is switched off.
 - Features tab: one switch each for Junction Restrictions, Lane Connectors, Priority Signs, Speed Limits, Parking Restrictions, Vehicle Restrictions and Timed Traffic Lights, which also covers Manual Traffic Lights.
   - Off: the tool leaves the tool box, its hotkey does nothing, its persistent overlay is hidden, and the game behaves as if its rules were not there. Nothing is deleted.
-  - On again: the rules apply as before. Either way the change is immediate: only the junctions and roads that carry that tool's rules are rebuilt.
-  - Pedestrian crossings changed with Junction Restrictions stay when that tool is switched off: they are the game's own road flags, not the mod's data.
+  - On again: the rules apply as before. Either way the change is immediate.
+  - Pedestrian crossings changed with Junction Restrictions stay when that tool is switched off: they are part of the road, like crossings changed with the game's own road tools.
   - Toggle Traffic Lights, Lane Arrows and Road markings have no switch.
 - Maintenance tab: each button asks for a second click to confirm, and a line reports what was done.
   - Clear traffic: removes every vehicle on the move, including trains, trams, metros, ships and aircraft. Parked vehicles stay; traffic comes back by itself.
   - Remove parked vehicles: citizens' parked cars and bicycles. Owners get a new one when they next need it; service vehicles in their buildings stay.
-  - Reset all traffic rules: removes every lane connector, lane arrow, priority sign, junction restriction, speed limit, parking ban and vehicle restriction, and gives crossings and traffic lights back to the game (also those changed with the game's own road tools, which are stored in the same place). Done a hundred junctions or roads per frame.
+  - Reset all traffic rules: removes every lane connector, lane arrow, priority sign, junction restriction, speed limit, parking ban and vehicle restriction, and gives crossings and traffic lights back to the game, including those changed with the game's own road tools. Takes a few seconds in a large city.
   - Reset all markings: every line and fill of the marking editor, city-wide.
   - Export and Import of the traffic rules (not the markings) to a text file per city name in `ModsData/TrafficLanesMarkings/TrafficRules` under the game's user data folder. Import finds each junction and road by position and road type, applies what matches, skips the rest and reports both counts; rules already in the city stay.
 
@@ -160,7 +161,8 @@
 
 - Marking editor (`Ctrl+M`): click a junction and draw.
   - Lines between anchor dots: solid, dashed (short, normal, long), double solid, the vanilla yellow set (solid, dashed, double, solid + dashed), G87 white and yellow, curb line. Adjustable curvature.
-  - More line styles: thick solid, G87 blue (solid and dashed), the game's own stop line and shark teeth (give way). Draw one between two dots across an approach for a stop or give-way line. Colour, width and dash are a choice among these prepared styles: the game draws lines from fixed meshes and has no per-line colour or width (5.2).
+  - More line styles: thick solid, G87 blue (solid and dashed), the game's own stop line and shark teeth (give way). Draw one between two dots across an approach for a stop or give-way line.
+  - Colour, width and dash come as a choice among these prepared styles for now; setting them per line is planned.
   - Lines split where they cross; each part has its own style and can be hidden.
   - Anchor dots on every lane boundary, on the carriageway edge, and in a second row 8 m before the junction.
   - Move a dot sideways: Ctrl + mouse wheel on a dot (Shift for bigger steps), or the number field for the dot you picked as a line's start. Lines and fills on it follow; saved with the city.
@@ -170,75 +172,109 @@
   - Hide the crosswalk paint across one road of a junction while people still cross there: the eye button per road under "Roads at this junction"; hovering a row shows the road on the map.
   - Pin favourite styles to the top of the style lists.
   - Keys: `Y` next line style, `A` area mode, `U` next fill.
+- Markings along a road: in the marking editor, click a road instead of a junction. From a selected junction, click a road further out to switch to it.
+  - The panel lists every line the game paints along the road. Leave each as the game paints it, hide it, or repaint it in any line style. Hovering a row shows the line on the map.
+  - One switch hides all of the game's markings on the road.
+  - Anchor dots every 8 m down the road, on every lane line and both kerbs. Draw lines and fills between them as at a junction. A line along the road follows its bend; a line across it is straight.
+  - Hold `Shift` while making a change to repeat it along the stretch to the next junctions: a hidden or repainted line, the whole-road switch, a line you drew, a fill you closed. Roads in the stretch whose lanes do not match are skipped, and the panel says how many roads were changed and how many skipped.
+  - Markings stay with the road when a new junction cuts it.
+  - Reset a road in one click.
 - Automatic markings (options; changes apply after a restart)
   - Kerb-side edge line on city roads with 3 m lanes, with a choice of style.
   - Yellow left edge line on one-way and divided roads in North American-theme cities.
   - Parallel parking lines with end ticks, each with a choice of style.
 - Markings from traffic rules (option "Paint markings from traffic rules", on; applies at once)
-  - A stop line across a lane that has to stop (stop sign, traffic lights), shark teeth across one that has to give way, where the game paints none itself. The game already paints them on the usual lane types, from the same rules your Priority Signs set; TLM only fills the gaps.
+  - A stop line across a lane that has to stop (stop sign, traffic lights), shark teeth across one that has to give way, where the game paints none itself. The game already paints these in most places; TLM fills the gaps.
   - A solid line from the second row of dots to the junction between incoming lanes that may not change lane inside it, where the city's lane-changing policy allows it elsewhere.
   - No parallel parking lines on a road side where parking is banned; they come back when the ban is lifted.
   - Automatic or manual per junction, in the marking editor. Junctions that already had hand-drawn markings start as manual, so nothing appears on top of your work; your own lines always win over an automatic item in the same place.
-  - Painted lane arrows follow lane arrows and lane connectors by themselves (the game picks them from the lanes TLM builds), except for lanes that only merge into a turn.
-- Segment-splitting thresholds for the editor (options).
+  - Painted lane arrows follow lane arrows and lane connectors by themselves, except for lanes that only merge into a turn.
+- Line splitting (options): how short a split part of a line may be, how close to an anchor dot a crossing may split a line, and how shallow a crossing still counts. For junctions where crossing lines leave too many or too few parts.
 
 ### Compatibility and safety
 
 - Refuses to run next to the original Town Road Lane and says so.
 - Other mods:
-  - If another mod has already switched off a game system the mod replaces, the mod leaves that job to it: the tools that depend on it are off for the session (for the lane-marking system, the whole mod), with a message.
-  - Once the first city has loaded it checks again. A replaced game system that another mod switched back on makes the mod stop its own copy, so the two never run together; a system of another mod that looks like a second replacement is reported.
-  - A short list of known mods by name: Traffic (lane tools off for the session), Traffic Lights Enhancement (a warning only). The names are not yet confirmed against those mods.
+  - If another mod already replaces the same part of the game as TLM, TLM leaves that job to it: the tools that depend on it are off for the session (for road markings, the whole mod), with a message.
+  - Once the first city has loaded it checks again, so two mods never do the same job at once. Anything that looks like a second replacement is reported.
+  - Known mods by name: Traffic (lane tools off for the session), Traffic Lights Enhancement (a warning only).
   - Each message is shown once per session.
 - Junctions without lane connectors, lane arrows or priority signs are built exactly as the game builds them; roads without a speed limit of yours keep the game's speed.
-- Stale route guard: protects against a crash in the game's own vehicle code, where a car is handed a route that starts on a lane which has since been rebuilt. Rebuilding junction lanes, which the lane tools do, makes that more likely. Each time it steps in, a line goes to the mod's log.
-- Hidden setting `UseVanillaLaneSystem` hands lane building back to the game (switches Lane Connectors, Lane Arrows, Priority Signs and Speed Limits off) if a game patch breaks it.
-- Hidden setting `UseVanillaLanesModifiedSystem` does the same for the system that feeds lanes to route planning (switches Vehicle Restrictions off).
+- Crash guard: protects against a crash in the base game, where a vehicle is given a route that starts on a lane which has since changed. It can hit any city; changing junction rules makes it more likely. Each time the guard steps in, a line goes to the mod's log.
+- Emergency settings, for when a game patch breaks lane building. Both are set in the mod's settings file, `TrafficLanesMarkings.coc`, and need a restart:
+  - `"UseVanillaLaneSystem": true` hands lane building back to the game. Lane Connectors, Lane Arrows, Priority Signs and Speed Limits are off until you set it back.
+  - `"UseVanillaLanesModifiedSystem": true` does the same for Vehicle Restrictions.
 
 ## Planned
-- Add node
-- Remove node
-- Union nodes
-- Split node
-- Intersect segments
-- Unlock segment
-- Invert segment
-- Arrange in a line
-- Arrange in a circle
-- Slope nodes
-- Create loop
-- Create connection
-- Parallel
-- Create curve
-- Change a node's type and shape.
-- Make an intersection sloped.
-- Change a segment end's offset, shift, rotation, twist, slope and stretch.
-- Align roads with each other.
-- Click any segment or route and override, without creating a new road asset:
-- Streetlight model, side (left, right, both, median, none) and exact spacing in metres.
-- Bridge pillar swapper, plus nudging or deleting single pillars by hand.
-- Guardrail, sound barrier or fence per side.
-- Hide overhead tram and train catenary wires.
-- Roundabout Builder
-- Click any junction and drag a radius from 12 m to 80 m.
-- One click then builds real multi-lane circular road segments, wires turbo-spiral lane connectors, sets yield signs on the entries, bans the inner crosswalks, and paints the brick or chevron centre truck apron.
-- Upstream exit commitment / merge lookahead
-- Auto-populated highway gantries
-- Signals at train and metro junctions
-- Dragging the route's ends and pinning it to a road; renaming the street from the window.
-- Roundabouts: dedicated exit lanes, parking bans on the branches, half-open rings (semi-roundabouts), and roundabout rules where a high-priority route meets a ring.
-- Additional policies
-- per-vehicle despawn button
-- Highway lane rules and "heavy vehicles prefer outer lanes
-- reckless drivers, individual driving styles, stronger road-condition effects
-- Info view additions for parking and transit access
-- Lock the tool box position; UI scale; window opacity 
-- First-use tutorial text per tool, with an off switch
-- One persistent-overlay switch per tool; a developer overlay with entity ids
-- Defaults applied to every new city
-- Crosswalk styles: zebra, double zebra, ladder, parallel lines, solid, chess board
-- More line styles
-- Text and symbols on the road
-- Props, trees or bollards placed along a line and road
-- Raised, kerbed islands
-- Markings along a road, not only at junctions
+
+Roughly in the order it will be worked on. The aim is one mod for what took a handful of separate mods in the first game; each group names the mod its features are known from.
+
+1. **Marking copy, paste and presets** (Intersection Marking Tool)
+   - Copy the markings of a junction or road and paste them on another, turned to fit.
+   - Templates for line and fill settings; whole junction presets you can save and reuse.
+   - Export and import of markings to a file, as traffic rules have today.
+2. **Crosswalk styles** (Intersection Marking Tool)
+   - Zebra, double zebra, ladder, parallel lines, solid, chess board.
+3. **Interface** (Traffic Manager: President Edition)
+   - A hotkey for the tool box, and tooltips that show your own key bindings.
+   - Lock the tool box position; interface scale; window transparency.
+   - A short guide the first time you open each tool, with an off switch.
+   - A persistent-overlay switch for every tool.
+4. **Underground view in every tool** (Traffic Manager: President Edition)
+   - Tunnels and metro in every tool, as Speed Limits has today.
+5. **Lane Connectors for tracks** (Traffic Manager: President Edition)
+   - Tram, train and metro tracks.
+6. **Traffic lights** (Traffic Manager: President Edition)
+   - Pedestrian lights that follow the vehicle lights by themselves.
+   - Separate signals for bus and tram lanes.
+   - More ways for a step to end early, with a sensitivity setting.
+   - Merging junction groups, and protecting timed junctions from losing their lights by accident.
+   - Manual and timed lights on level crossings.
+7. **City tools** (Traffic Manager: President Edition)
+   - Toggle Despawn, despawn by vehicle type, reset stuck vehicles.
+   - A notice when rules are dropped because a road changed.
+   - Export and import to a file you choose, and into another city.
+   - Defaults applied to every new city.
+8. **Roundabout Builder** (Roundabout Builder)
+   - Click any junction and drag a radius from 12 m to 80 m.
+   - One click builds a real multi-lane roundabout and joins the roads to it.
+   - It comes finished: lane connectors that carry each lane round to its exit, yield signs on the entries, no crossings over the ring, and a painted brick or chevron centre apron.
+9. **Routes and roundabouts**
+   - Roundabouts: dedicated exit lanes, parking bans on the roads leading in, half-open rings, and roundabout rules where a high-priority route meets a ring.
+   - Adjust Roads: drag the ends of the route, pin it to a road, rename the street from the window.
+   - City-wide policies for high-priority roads and roundabouts.
+10. **Marking editor, round two** (Intersection Marking Tool)
+    - Drag anchor dots with the mouse; fills that survive Move It.
+    - Painted arrows for merging lanes and added U-turns.
+    - More line styles, and colour and width per line.
+    - Text and symbols on the road: speed numbers, BUS, bicycle, arrows.
+    - Props, trees or bollards placed along a line or a road.
+    - Raised, kerbed islands.
+11. **Network editing: nodes and connections** (Network Multitool)
+    - Add a node, remove a node, intersect two roads that cross.
+    - Parallel roads.
+    - Curves, loops and connections between roads.
+12. **Network editing: arranging** (Network Multitool)
+    - Even out the slope across nodes; arrange nodes in a line or in a circle.
+    - Join two nodes into one; split a node.
+    - Flip a road's direction, including asymmetric roads.
+    - Unlock roads, including those that belong to buildings.
+13. **Junction shaping** (Node Controller)
+    - Change a node's type and shape.
+    - Per road end: offset, shift, rotation, twist, slope and stretch.
+    - Sloped junctions; aligning roads with each other.
+14. **Driving behaviour** (Traffic Manager: President Edition)
+    - Vehicles move over for their exit a few junctions early.
+    - Highway lane rules, and heavy vehicles preferring the outer lanes.
+    - Emergency vehicles on a call ignore lane connectors.
+    - Reckless drivers, individual driving styles, stronger effects of road condition.
+    - Vehicle Restrictions: a "discouraged" setting between allowed and banned, and restrictions for bicycles.
+15. **Road dressing**, on any road or route, without a new road asset (Network Skins)
+    - Streetlight model, side (left, right, both, median, none) and exact spacing in metres.
+    - Bridge pillars: swap the model, nudge or delete single pillars.
+    - Guardrail, sound barrier or fence per side.
+    - Hide overhead tram and train wires.
+16. **Later**
+    - Info views for parking and transit access.
+    - Signals at train and metro junctions.
+    - Overhead sign gantries filled in from your road names and lanes.
