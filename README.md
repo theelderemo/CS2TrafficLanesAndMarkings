@@ -69,7 +69,8 @@ A City settings window, saved with each city:
   - remove parked vehicles
   - reset all traffic rules
   - reset all markings
-  - export or import traffic rules.
+  - export or import traffic rules
+  - export or import markings.
 
 **Markings**
 - **Editor** Click a junction and draw:
@@ -86,6 +87,12 @@ A City settings window, saved with each city:
   - hold Shift to repeat a change along the stretch to the next junctions
   - markings stay with the road when a new junction cuts it
   - reset a road in one click
+- **Copy and paste** A junction's or a road's markings onto another:
+  - Ctrl+C and Ctrl+V, or the buttons in the panel
+  - lands the way round that fits best, then rotate or flip it
+  - asks before it replaces anything you drew
+- **Presets** Save a junction's or a road's markings under a name and use them in any city.
+- **Templates** Save a line's or a fill's settings under a name and draw with them again.
 - **Automatic markings.** 
   - Ordinary city roads get proper edge lines and parking lines. 
   - In North American cities, one way and divided roads also get the yellow line along the left edge.
@@ -128,21 +135,20 @@ These mods either inspired, or helped shape TLM:
 
 This is a quick rundown of whats coming, roughly in the order it will be worked on. For the full list, see [features](features.md).
 
-1. **Marking copy, paste and presets**: templates, whole junction presets, export and import.
-2. **Crosswalk styles**: zebra, ladder, chess board and more.
-3. **Interface**: a hotkey for the tool box, tooltips that show your key bindings, locking the tool box, interface scale, window transparency, and a short guide the first time you open each tool.
-4. **Underground view** in every tool.
-5. **Lane Connectors for tracks**: tram, train and metro.
-6. **Traffic lights**: pedestrian lights that follow the vehicle lights by themselves, separate signals for bus and tram lanes, more ways for a step to end early, merging junction groups, and lights you control on level crossings.
-7. **City tools**: Toggle Despawn, despawn by vehicle type, reset stuck vehicles, a notice when rules are dropped because a road changed, export and import to a file you choose and into another city, defaults for every new city.
-8. **Roundabout Builder**: drag a size on any junction and get a finished roundabout, with lanes, lane connectors, yield signs and a painted centre apron.
-9. **Routes and roundabouts**: exit lanes, half rings, no parking on the roads leading in, dragging the ends of a route in Adjust Roads, citywide policies for high priority roads and roundabouts.
-10. **Marking editor, round two**: dragging anchor dots with the mouse, fills that survive Move It, painted arrows for merging lanes and added U turns, colour and width per line, text and symbols (speed numbers, BUS, bicycle, arrows), bollards, props and trees along a line, raised islands.
-11. **Network editing**: add and remove nodes, intersect crossing roads, parallel roads, smooth curves, loops and connections.
-12. **More network editing**: line up nodes straight or in a circle, even out slopes, merge and split nodes, flip asymmetric roads, unlock roads including those that belong to buildings.
-13. **Junction shaping**: reshaping junctions and road ends, including sloped junctions.
-14. **Driving behaviour**: vehicles moving over for their exit a few junctions early, highway lane rules, emergency vehicles on a call ignoring lane connectors, reckless drivers and driving styles, a "discouraged" option for vehicle restrictions, and restrictions for bicycles.
-15. **Road dressing**, without a new road asset: streetlight model, side and spacing, swapping, moving or removing bridge pillars, guardrails, sound barriers and fences per side, hiding overhead tram and train wires.
-16. **Later**: parking and transit info views, signals at train and metro junctions, overhead sign gantries built from your road names and lanes.
+1. **Crosswalk styles**: zebra, ladder, chess board and more.
+2. **Interface**: a hotkey for the tool box, tooltips that show your key bindings, locking the tool box, interface scale, window transparency, and a short guide the first time you open each tool.
+3. **Underground view** in every tool.
+4. **Lane Connectors for tracks**: tram, train and metro.
+5. **Traffic lights**: pedestrian lights that follow the vehicle lights by themselves, separate signals for bus and tram lanes, more ways for a step to end early, merging junction groups, and lights you control on level crossings.
+6. **City tools**: Toggle Despawn, despawn by vehicle type, reset stuck vehicles, a notice when rules are dropped because a road changed, export and import to a file you choose and into another city, defaults for every new city.
+7. **Roundabout Builder**: drag a size on any junction and get a finished roundabout, with lanes, lane connectors, yield signs and a painted centre apron.
+8. **Routes and roundabouts**: exit lanes, half rings, no parking on the roads leading in, dragging the ends of a route in Adjust Roads, citywide policies for high priority roads and roundabouts.
+9. **Marking editor, round two**: dragging anchor dots with the mouse, fills that survive Move It, painted arrows for merging lanes and added U turns, colour and width per line, text and symbols (speed numbers, BUS, bicycle, arrows), bollards, props and trees along a line, raised islands.
+10. **Network editing**: add and remove nodes, intersect crossing roads, parallel roads, smooth curves, loops and connections.
+11. **More network editing**: line up nodes straight or in a circle, even out slopes, merge and split nodes, flip asymmetric roads, unlock roads including those that belong to buildings.
+12. **Junction shaping**: reshaping junctions and road ends, including sloped junctions.
+13. **Driving behaviour**: vehicles moving over for their exit a few junctions early, highway lane rules, emergency vehicles on a call ignoring lane connectors, reckless drivers and driving styles, a "discouraged" option for vehicle restrictions, and restrictions for bicycles.
+14. **Road dressing**, without a new road asset: streetlight model, side and spacing, swapping, moving or removing bridge pillars, guardrails, sound barriers and fences per side, hiding overhead tram and train wires.
+15. **Later**: parking and transit info views, signals at train and metro junctions, overhead sign gantries built from your road names and lanes.
 
 * Copyright (C) 2026 Christopher Dickinson. All rights reserved.

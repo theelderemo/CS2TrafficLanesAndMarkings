@@ -9,8 +9,7 @@ import { AdjustRoadsPanel } from "mods/adjust-roads-panel";
 import { startWorldIcons } from "hooks/worldIcons";
 
 const register: ModRegistrar = (moduleRegistry) => {
-  // Icons the tools pin to places in the city; drawn outside React (see hooks/worldIcons.ts).
-  startWorldIcons();
+  // The toolbar button first: nothing after it may stop it from being registered.
   moduleRegistry.append("GameTopLeft", Toolbar);
   // The panel decides itself when to render (tool active and a node selected).
   moduleRegistry.append("GameTopRight", TLMPanel);
@@ -19,6 +18,13 @@ const register: ModRegistrar = (moduleRegistry) => {
   moduleRegistry.append("GameTopLeft", TrafficLightsPanel);
   // The Adjust Roads panel shows itself while that tool is active, the same way.
   moduleRegistry.append("GameTopLeft", AdjustRoadsPanel);
+  // Icons the tools pin to places in the city; drawn outside React (see hooks/worldIcons.ts).
+  // Started last and guarded, so a failure here cannot take the UI down with it.
+  try {
+    startWorldIcons();
+  } catch (e) {
+    console.error("TrafficLanesMarkings UI: world icons failed to start", e);
+  }
   console.log("TrafficLanesMarkings UI: registered (GameTopLeft toolbar + GameTopRight panel)");
 };
 

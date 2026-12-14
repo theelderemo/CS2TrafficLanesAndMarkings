@@ -1,4 +1,4 @@
-import { CSSProperties, MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from "react";
+import { Component, CSSProperties, ErrorInfo, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FloatingButton, Tooltip as GameTooltip } from "cs2/ui";
 import {
@@ -554,6 +554,17 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
   );
 };
 
+// Keeps a crash in the tool box, city window or speed palette from unmounting the toolbar
+// button with them: the failed part renders nothing until the next try.
+class ToolbarPartBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(`TrafficLanesMarkings ${this.props.name} crashed:`, error, info);
+  }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 // TLM's entry in the game's top-left button row: a single button that opens and closes the
 // tool box. The tools themselves live in the box, not in the row, so the row stays short
 // next to other mods' buttons.
@@ -584,6 +595,7 @@ export const Toolbar = () => {
         />
       </GameTooltip>
       {open && (
+        <ToolbarPartBoundary name="tool box">
         <ToolBox
           tools={tools}
           onClose={() => setOpen(false)}
@@ -591,11 +603,18 @@ export const Toolbar = () => {
           cityOpen={cityOpen}
           onToggleCity={() => setCityOpen(!cityOpen)}
         />
+        </ToolbarPartBoundary>
       )}
       {/* Stays open when the tool box is closed; gone when the city is. */}
-      {cityOpen && city.available && <CityWindow city={city} onClose={() => setCityOpen(false)} />}
+      {cityOpen && city.available && (
+        <ToolbarPartBoundary name="city window">
+          <CityWindow city={city} onClose={() => setCityOpen(false)} />
+        </ToolbarPartBoundary>
+      )}
       {/* Shows itself while the Speed Limits tool is active, tool box open or not. */}
-      <SpeedPalette />
+      <ToolbarPartBoundary name="speed palette">
+        <SpeedPalette />
+      </ToolbarPartBoundary>
     </>
   );
 };

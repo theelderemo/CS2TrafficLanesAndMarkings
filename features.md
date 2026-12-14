@@ -154,8 +154,9 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
   - Clear traffic: removes every vehicle on the move, including trains, trams, metros, ships and aircraft. Parked vehicles stay; traffic comes back by itself.
   - Remove parked vehicles: citizens' parked cars and bicycles. Owners get a new one when they next need it; service vehicles in their buildings stay.
   - Reset all traffic rules: removes every lane connector, lane arrow, priority sign, junction restriction, speed limit, parking ban and vehicle restriction, and gives crossings and traffic lights back to the game, including those changed with the game's own road tools. Takes a few seconds in a large city.
-  - Reset all markings: every line and fill of the marking editor, city-wide.
-  - Export and Import of the traffic rules (not the markings) to a text file per city name in `ModsData/TrafficLanesMarkings/TrafficRules` under the game's user data folder. Import finds each junction and road by position and road type, applies what matches, skips the rest and reports both counts; rules already in the city stay.
+  - Reset all markings: everything made with the marking editor, on junctions and on roads, city-wide: lines, fills, moved dots, hidden or repainted game lines and the hide switches.
+  - Export and Import of the traffic rules to a text file per city name in `ModsData/TrafficLanesMarkings/TrafficRules` under the game's user data folder. Import finds each junction and road by position and road type, applies what matches, skips the rest and reports both counts; rules already in the city stay.
+  - Export markings and Import markings: the same for the marking editor's work, to a text file per city name in `ModsData/TrafficLanesMarkings/Markings`. Import puts the markings back on every junction and road it finds, the same way round. One that already has markings of yours, or a junction that has a different number of roads now, is left alone and counted as skipped.
 
 ### Markings
 
@@ -179,6 +180,23 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
   - Hold `Shift` while making a change to repeat it along the stretch to the next junctions: a hidden or repainted line, the whole-road switch, a line you drew, a fill you closed. Roads in the stretch whose lanes do not match are skipped, and the panel says how many roads were changed and how many skipped.
   - Markings stay with the road when a new junction cuts it.
   - Reset a road in one click.
+- Copy and paste (in the marking editor, on a junction or a road)
+  - Copy (`Ctrl+C`) takes the selected junction's or road's lines, fills and moved dots and its vanilla markings switch. From a junction also each road's crosswalk paint switch; from a road also how each of the game's lines is drawn.
+  - Paste (`Ctrl+V`) puts them on another junction or road: road by road clockwise and dot by dot across each road. Anything with no matching dot is skipped, and the panel says what was pasted and what was skipped.
+  - The paste lands the way round that fits the most lines and fills. The rotate buttons (Flip on a road) turn it to the next way round that fits, until you change the junction or road by hand.
+  - A junction or road that already has markings asks for a second press before they are replaced. One that none of the copy fits is left as it is.
+  - On a road of a different length, markings keep their distance from the nearer end of the road; on a shorter road the middle of the copy is left out. When both ways round fit equally, the copy keeps the direction it had on the map.
+  - A junction's copy goes on junctions, a road's copy on roads. The copy is kept until you close the game; both keys can be changed in the options.
+- Presets
+  - Type a name and press Save as preset: the selected junction's or road's markings are kept under that name. The panel lists junction presets for a junction and road presets for a road.
+  - Click a preset to paste it, with everything Paste does: best fit, second press, rotate or flip afterwards.
+  - Rename and delete from the preset's row; delete asks for a second click, and so does saving over an existing name.
+  - Presets are shared by all your cities. Each is a small text file in `ModsData/TrafficLanesMarkings/MarkingPresets` under the game's user data folder, so you can back them up or pass them on.
+- Templates
+  - Save a line's style and curvature, or a fill's settings (fill style and kind, and for stripes, grid and chevrons the line style, angle and spacing), under a name.
+  - Click a template to draw the next lines or fills with it. Templates are also at the top of every line's and fill's style list, to set one you have already drawn.
+  - Rename and delete; delete asks for a second click. Lines and fills made with a template stay as they are.
+  - Templates are shared by all your cities, in `ModsData/TrafficLanesMarkings/MarkingTemplates.txt` under the game's user data folder.
 - Automatic markings (options; changes apply after a restart)
   - Kerb-side edge line on city roads with 3 m lanes, with a choice of style.
   - Yellow left edge line on one-way and divided roads in North American-theme cities.
@@ -209,72 +227,68 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
 
 Roughly in the order it will be worked on. The aim is one mod for what took a handful of separate mods in the first game; each group names the mod its features are known from.
 
-1. **Marking copy, paste and presets** (Intersection Marking Tool)
-   - Copy the markings of a junction or road and paste them on another, turned to fit.
-   - Templates for line and fill settings; whole junction presets you can save and reuse.
-   - Export and import of markings to a file, as traffic rules have today.
-2. **Crosswalk styles** (Intersection Marking Tool)
+1. **Crosswalk styles** (Intersection Marking Tool)
    - Zebra, double zebra, ladder, parallel lines, solid, chess board.
-3. **Interface** (Traffic Manager: President Edition)
+2. **Interface** (Traffic Manager: President Edition)
    - A hotkey for the tool box, and tooltips that show your own key bindings.
    - Lock the tool box position; interface scale; window transparency.
    - A short guide the first time you open each tool, with an off switch.
    - A persistent-overlay switch for every tool.
-4. **Underground view in every tool** (Traffic Manager: President Edition)
+3. **Underground view in every tool** (Traffic Manager: President Edition)
    - Tunnels and metro in every tool, as Speed Limits has today.
-5. **Lane Connectors for tracks** (Traffic Manager: President Edition)
+4. **Lane Connectors for tracks** (Traffic Manager: President Edition)
    - Tram, train and metro tracks.
-6. **Traffic lights** (Traffic Manager: President Edition)
+5. **Traffic lights** (Traffic Manager: President Edition)
    - Pedestrian lights that follow the vehicle lights by themselves.
    - Separate signals for bus and tram lanes.
    - More ways for a step to end early, with a sensitivity setting.
    - Merging junction groups, and protecting timed junctions from losing their lights by accident.
    - Manual and timed lights on level crossings.
-7. **City tools** (Traffic Manager: President Edition)
+6. **City tools** (Traffic Manager: President Edition)
    - Toggle Despawn, despawn by vehicle type, reset stuck vehicles.
    - A notice when rules are dropped because a road changed.
    - Export and import to a file you choose, and into another city.
    - Defaults applied to every new city.
-8. **Roundabout Builder** (Roundabout Builder)
+7. **Roundabout Builder** (Roundabout Builder)
    - Click any junction and drag a radius from 12 m to 80 m.
    - One click builds a real multi-lane roundabout and joins the roads to it.
    - It comes finished: lane connectors that carry each lane round to its exit, yield signs on the entries, no crossings over the ring, and a painted brick or chevron centre apron.
-9. **Routes and roundabouts**
+8. **Routes and roundabouts**
    - Roundabouts: dedicated exit lanes, parking bans on the roads leading in, half-open rings, and roundabout rules where a high-priority route meets a ring.
    - Adjust Roads: drag the ends of the route, pin it to a road, rename the street from the window.
    - City-wide policies for high-priority roads and roundabouts.
-10. **Marking editor, round two** (Intersection Marking Tool)
+9. **Marking editor, round two** (Intersection Marking Tool)
     - Drag anchor dots with the mouse; fills that survive Move It.
     - Painted arrows for merging lanes and added U-turns.
     - More line styles, and colour and width per line.
     - Text and symbols on the road: speed numbers, BUS, bicycle, arrows.
     - Props, trees or bollards placed along a line or a road.
     - Raised, kerbed islands.
-11. **Network editing: nodes and connections** (Network Multitool)
+10. **Network editing: nodes and connections** (Network Multitool)
     - Add a node, remove a node, intersect two roads that cross.
     - Parallel roads.
     - Curves, loops and connections between roads.
-12. **Network editing: arranging** (Network Multitool)
+11. **Network editing: arranging** (Network Multitool)
     - Even out the slope across nodes; arrange nodes in a line or in a circle.
     - Join two nodes into one; split a node.
     - Flip a road's direction, including asymmetric roads.
     - Unlock roads, including those that belong to buildings.
-13. **Junction shaping** (Node Controller)
+12. **Junction shaping** (Node Controller)
     - Change a node's type and shape.
     - Per road end: offset, shift, rotation, twist, slope and stretch.
     - Sloped junctions; aligning roads with each other.
-14. **Driving behaviour** (Traffic Manager: President Edition)
+13. **Driving behaviour** (Traffic Manager: President Edition)
     - Vehicles move over for their exit a few junctions early.
     - Highway lane rules, and heavy vehicles preferring the outer lanes.
     - Emergency vehicles on a call ignore lane connectors.
     - Reckless drivers, individual driving styles, stronger effects of road condition.
     - Vehicle Restrictions: a "discouraged" setting between allowed and banned, and restrictions for bicycles.
-15. **Road dressing**, on any road or route, without a new road asset (Network Skins)
+14. **Road dressing**, on any road or route, without a new road asset (Network Skins)
     - Streetlight model, side (left, right, both, median, none) and exact spacing in metres.
     - Bridge pillars: swap the model, nudge or delete single pillars.
     - Guardrail, sound barrier or fence per side.
     - Hide overhead tram and train wires.
-16. **Later**
+15. **Later**
     - Info views for parking and transit access.
     - Signals at train and metro junctions.
     - Overhead sign gantries filled in from your road names and lanes.
