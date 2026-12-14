@@ -160,6 +160,9 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             ResetSelection();
             SetModActionsEnabled(true);
+            // Every time the tool opens: the files are shared with other cities and may have
+            // been changed outside the game.
+            LoadPresets(report: true);
         }
 
         protected override void OnToolDeactivated()

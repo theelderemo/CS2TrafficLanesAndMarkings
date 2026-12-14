@@ -592,6 +592,47 @@ export const ConfirmRow = styled.div`
   }
 `;
 
+// A row of the preset list: what fills it first (the preset's button, or a name field), then
+// buttons as wide as their content.
+export const PresetRow = styled.div`
+  display: flex;
+  align-items: center;
+  margin-top: ${T.space1};
+
+  > * {
+    margin-right: ${T.space1};
+  }
+  > *:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  > *:last-child {
+    margin-right: 0;
+  }
+`;
+
+// A preset's name: typed for a new one, or while renaming. type="text", as CurvInput.
+export const PresetNameInput = styled.input`
+  flex: 1;
+  min-width: 0;
+  padding: ${T.space1};
+  background: ${T.colorBtnBg};
+  color: ${T.colorTextPrimary};
+  border: 1rem solid ${T.colorBorderMid};
+  border-radius: ${T.radiusSm};
+  font-size: ${T.fontSizeSm};
+  pointer-events: auto;
+`;
+
+// The name on a preset's button; a long one is cut short.
+export const PresetName = styled.span`
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+`;
+
 // Hotkey hints.
 
 export const HintsBox = styled.div`

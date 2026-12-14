@@ -130,17 +130,33 @@ export interface ToolStateVM {
   stretchApplied: number;
   stretchSkipped: number;
   stretchTick: number;
-  // Copy and paste of a junction's markings: what the buttons can do now, whether Paste waits
-  // for its second press (the junction already has markings), and the result of the last
-  // paste or rotate on this junction (pasteShown false: none to show).
+  // Copy and paste of a junction's or a road's markings: what the buttons can do now, whether
+  // there is a copy of the other kind (a junction's with a road selected, or the reverse),
+  // whether Paste waits for its second press (there are markings here already), whether
+  // rotate (on a road: flip) is off only because no other way round would write anything
+  // (pasteNoOtherWay), and the result of the last paste or rotate here (pasteShown false: none
+  // to show): lines and fills pasted, dots moved, choices set for the game's lines along a
+  // road, and how many of all those were skipped.
   canCopyMarkings: boolean;
   canPasteMarkings: boolean;
+  pasteWrongKind: boolean;
   pasteArmed: boolean;
   canRotateMarkings: boolean;
+  pasteNoOtherWay: boolean;
   pasteShown: boolean;
   pasteApplied: number;
+  pasteMovedDots: number;
+  pasteLineChoices: number;
   pasteSkipped: number;
   pasteTick: number;
+  // Named presets (saved copies, shared by all cities): the names of those that fit the
+  // selection, a junction's for a junction and a road's for a road; the preset whose paste
+  // waits for its second click (there are markings here already); the name a save waits to
+  // replace; and a counter that goes up with every save. Empty strings for none.
+  presets: string[];
+  presetArmed: string;
+  presetSaveArmed: string;
+  presetSavedTick: number;
 }
 
 const EMPTY: ToolStateVM = {
@@ -170,12 +186,20 @@ const EMPTY: ToolStateVM = {
   stretchTick: 0,
   canCopyMarkings: false,
   canPasteMarkings: false,
+  pasteWrongKind: false,
   pasteArmed: false,
   canRotateMarkings: false,
+  pasteNoOtherWay: false,
   pasteShown: false,
   pasteApplied: 0,
+  pasteMovedDots: 0,
+  pasteLineChoices: 0,
   pasteSkipped: 0,
   pasteTick: 0,
+  presets: [],
+  presetArmed: "",
+  presetSaveArmed: "",
+  presetSavedTick: 0,
 };
 
 const STATE_BINDING = bindValue<ToolStateVM>(BINDING_GROUP, "GetPanelState", EMPTY);
@@ -190,6 +214,7 @@ const normalizeToolState = (state: ToolStateVM | null | undefined): ToolStateVM 
         areas: Array.isArray(state.areas) ? state.areas : [],
         approaches: Array.isArray(state.approaches) ? state.approaches : [],
         roadLines: Array.isArray(state.roadLines) ? state.roadLines : [],
+        presets: Array.isArray(state.presets) ? state.presets : [],
       }
     : EMPTY;
 
@@ -335,19 +360,45 @@ export const cmdSetHoveredRoadLine = (rowIndex: number) => {
   trigger(BINDING_GROUP, "SetHoveredRoadLine", rowIndex);
 };
 
-// Copies the selected junction's lines, fills, dot offsets and vanilla-markings switch; the
-// panel counterpart of the copy hotkey. Kept by C# for the session.
+// Copies the selected junction's lines, fills, dot offsets and vanilla-markings switch (a
+// selected road's: also the choice for each of the game's lines); the panel counterpart of
+// the copy hotkey. Kept by C# for the session.
 export const cmdCopyMarkings = () => {
   trigger(BINDING_GROUP, "CopyMarkings");
 };
 
-// Replaces the selected junction's markings with the copied ones; the panel counterpart of
-// the paste hotkey. C# holds the two-press confirm (pasteArmed), so button and key share it.
+// Replaces the selected junction's or road's markings with the copied ones; the panel
+// counterpart of the paste hotkey. C# holds the two-press confirm (pasteArmed), so button and
+// key share it.
 export const cmdPasteMarkings = () => {
   trigger(BINDING_GROUP, "PasteMarkings");
 };
 
 // Moves the pasted markings to the next road round the junction: +1 clockwise, -1 the other way.
+// On a road either one turns them end for end (the Flip button).
 export const cmdRotateMarkings = (direction: number) => {
   trigger(BINDING_GROUP, "RotateMarkings", direction);
+};
+
+// Saves what Copy would take from the selected junction or road as a preset of this name.
+// C# trims and checks the name, and holds the second click a taken name needs
+// (presetSaveArmed).
+export const cmdSaveMarkingPreset = (name: string) => {
+  trigger(BINDING_GROUP, "SaveMarkingPreset", name);
+};
+
+// Pastes a preset on the selected junction or road, the way cmdPasteMarkings pastes the copy.
+// C# holds the two-click confirm (presetArmed).
+export const cmdApplyMarkingPreset = (name: string) => {
+  trigger(BINDING_GROUP, "ApplyMarkingPreset", name);
+};
+
+// C# checks the new name like a save's, and refuses one that is taken.
+export const cmdRenameMarkingPreset = (from: string, to: string) => {
+  trigger(BINDING_GROUP, "RenameMarkingPreset", from, to);
+};
+
+// Deletes the preset's file, in every city. The panel asks for the second click.
+export const cmdDeleteMarkingPreset = (name: string) => {
+  trigger(BINDING_GROUP, "DeleteMarkingPreset", name);
 };

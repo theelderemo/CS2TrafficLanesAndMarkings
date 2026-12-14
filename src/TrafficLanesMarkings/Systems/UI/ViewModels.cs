@@ -262,17 +262,33 @@ namespace TrafficLanesMarkings.Systems.UI
         public int stretchApplied;
         public int stretchSkipped;
         public int stretchTick;
-        // Copy and paste of a junction's markings: what the buttons can do now, whether Paste
-        // waits for its second press, and the result of the last paste or rotate on this
-        // junction (pasteShown false: there is none to show).
+        // Copy and paste of a junction's or a road's markings: what the buttons can do now,
+        // whether there is a copy of the other kind (a junction's with a road selected, or the
+        // reverse), whether Paste waits for its second press, whether rotate (on a road: flip)
+        // is off only because no other way round would write anything (pasteNoOtherWay), and
+        // the result of the last paste or rotate here (pasteShown false: there is none to
+        // show): lines and fills pasted, dots moved, choices set for the game's lines along a
+        // road, and how many of all those were skipped.
         public bool canCopyMarkings;
         public bool canPasteMarkings;
+        public bool pasteWrongKind;
         public bool pasteArmed;
         public bool canRotateMarkings;
+        public bool pasteNoOtherWay;
         public bool pasteShown;
         public int pasteApplied;
+        public int pasteMovedDots;
+        public int pasteLineChoices;
         public int pasteSkipped;
         public int pasteTick;
+        // Named presets (saved copies, shared by all cities): the names of those that fit the
+        // selection, a junction's for a junction and a road's for a road; the preset whose
+        // paste waits for its second click (there are markings here already); the name a save
+        // waits to replace; and a counter that goes up with every save. Empty strings for none.
+        public string[] presets = Array.Empty<string>();
+        public string presetArmed = "";
+        public string presetSaveArmed = "";
+        public int presetSavedTick;
     }
 
     public class RoadLineVM

@@ -1,6 +1,6 @@
 // React's KeyboardEvent is aliased so the bare name stays the DOM type, which the
 // document-level hotkey handler below uses.
-import { ChangeEvent, Component, ErrorInfo, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useState } from "react";
+import { ChangeEvent, Component, ErrorInfo, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   useToolState,
@@ -34,6 +34,10 @@ import {
   cmdCopyMarkings,
   cmdPasteMarkings,
   cmdRotateMarkings,
+  cmdSaveMarkingPreset,
+  cmdApplyMarkingPreset,
+  cmdRenameMarkingPreset,
+  cmdDeleteMarkingPreset,
   TOOL_STATE,
   FILL_KIND,
   AUTO_MODE,
@@ -109,6 +113,9 @@ import {
   SegmentIndicator,
   Btn,
   ConfirmRow,
+  PresetRow,
+  PresetNameInput,
+  PresetName,
 } from "./panel.styles";
 
 // An exception inside the panel must not reach the game's React root, where it would take
@@ -778,6 +785,8 @@ const TLMPanelInner = () => {
         {isRoad ? (
           <>
             <RoadSection state={state} />
+            <ClipboardSection state={state} isRoad />
+            <PresetSection state={state} isRoad />
             {(state.lines.length > 0 || state.areas.length > 0 || state.vanillaHidden || state.roadHasSettings) && (
               <ResetNodeButton label="road.reset" tooltip="road.reset.tooltip" />
             )}
@@ -819,6 +828,7 @@ const TLMPanelInner = () => {
             {!state.autoGlobalOn && <PanelHint>{t("auto.globalOff")}</PanelHint>}
 
             <ClipboardSection state={state} />
+            <PresetSection state={state} />
 
             {(state.lines.length > 0 || state.areas.length > 0 || state.vanillaHidden) && (
               <ResetNodeButton />
@@ -1052,22 +1062,78 @@ const ResetNodeButton = ({ label = "node.reset", tooltip = "node.reset.tooltip" 
 // Copy, paste and rotate of the junction's markings. C# keeps the clipboard and the second
 // press Paste asks for on a junction that already has markings (state.pasteArmed), because
 // the copy and paste hotkeys go the same way; the buttons only show that state.
-// Each button fills its tooltip wrapper, so the four share the row's width.
+// A road has the same section with one Flip button in place of the two rotate buttons: its
+// copy goes on two ways round, as copied and end for end. A junction's copy cannot be pasted
+// on a road, nor a road's on a junction (state.pasteWrongKind): Paste is then dimmed.
+// Rotate and Flip are dimmed too when no other way round would paste anything
+// (state.pasteNoOtherWay).
+// Each button fills its tooltip wrapper, so they share the row's width.
 const CLIPBOARD_BTN_STYLE = { flex: 1 };
 
-const ClipboardSection = ({ state }: { state: ToolStateVM }) => {
+// The section's texts for a junction and for a road.
+const CLIPBOARD_TEXT: Record<"junction" | "road", {
+  copy: StringKey; copyNone: StringKey; paste: StringKey; wrongKind: StringKey;
+  confirm: StringKey; turn: StringKey; turnNone: StringKey; turnOnly: StringKey;
+  result: StringKey; switches: StringKey;
+}> = {
+  junction: {
+    copy: "clipboard.copy.tooltip",
+    copyNone: "clipboard.copy.none",
+    paste: "clipboard.paste.tooltip",
+    wrongKind: "clipboard.paste.wrongKind",
+    confirm: "clipboard.paste.confirm",
+    turn: "clipboard.rotate.tooltip",
+    turnNone: "clipboard.rotate.none",
+    turnOnly: "clipboard.rotate.only",
+    result: "clipboard.result",
+    switches: "clipboard.result.switches",
+  },
+  road: {
+    copy: "clipboard.copy.tooltip.road",
+    copyNone: "clipboard.copy.none.road",
+    paste: "clipboard.paste.tooltip.road",
+    wrongKind: "clipboard.paste.wrongKind.road",
+    confirm: "clipboard.paste.confirm.road",
+    turn: "clipboard.flip.tooltip",
+    turnNone: "clipboard.flip.none",
+    turnOnly: "clipboard.flip.only",
+    result: "clipboard.result.road",
+    switches: "clipboard.result.switches.road",
+  },
+};
+
+// The line under the buttons after a paste: what was pasted, each kind only when there is
+// some of it, and how much of the copy had no place here. A copy that holds switches only
+// has nothing to count.
+const pasteResultText = (t: ReturnType<typeof useT>, state: ToolStateVM, isRoad: boolean): string => {
+  const text = CLIPBOARD_TEXT[isRoad ? "road" : "junction"];
+  const parts: string[] = [];
+  if (state.pasteApplied > 0) parts.push(t("clipboard.result.drawn", { n: state.pasteApplied }));
+  if (state.pasteMovedDots > 0) parts.push(t("clipboard.result.dots", { n: state.pasteMovedDots }));
+  if (state.pasteLineChoices > 0) parts.push(t("clipboard.result.choices", { n: state.pasteLineChoices }));
+  if (parts.length === 0) {
+    if (state.pasteSkipped === 0) return t(text.switches);
+    // Only a road's copy of nothing but choices for the game's lines gets here: none fit.
+    parts.push(t(isRoad ? "clipboard.result.choices" : "clipboard.result.drawn", { n: 0 }));
+  }
+  return t(text.result, { what: parts.join(", "), skipped: state.pasteSkipped });
+};
+
+const ClipboardSection = ({ state, isRoad = false }: { state: ToolStateVM; isRoad?: boolean }) => {
   const t = useT();
-  const rotateTooltip = t(state.canRotateMarkings ? "clipboard.rotate.tooltip" : "clipboard.rotate.none");
+  const text = CLIPBOARD_TEXT[isRoad ? "road" : "junction"];
+  const turnTooltip = t(state.canRotateMarkings ? text.turn : state.pasteNoOtherWay ? text.turnOnly : text.turnNone);
+  const pasteTooltip = t(state.canPasteMarkings ? text.paste : state.pasteWrongKind ? text.wrongKind : "clipboard.paste.none");
   return (
     <>
       <SectionTitle>{t("section.clipboard")}</SectionTitle>
       <ConfirmRow>
-        <Tooltip content={t(state.canCopyMarkings ? "clipboard.copy.tooltip" : "clipboard.copy.none")}>
+        <Tooltip content={t(state.canCopyMarkings ? text.copy : text.copyNone)}>
           <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canCopyMarkings} onClick={() => state.canCopyMarkings && cmdCopyMarkings()}>
             <span>{t("clipboard.copy")}</span>
           </Btn>
         </Tooltip>
-        <Tooltip content={t(state.canPasteMarkings ? "clipboard.paste.tooltip" : "clipboard.paste.none")}>
+        <Tooltip content={pasteTooltip}>
           <Btn
             style={CLIPBOARD_BTN_STYLE}
             $disabled={!state.canPasteMarkings}
@@ -1077,20 +1143,148 @@ const ClipboardSection = ({ state }: { state: ToolStateVM }) => {
             <span>{t("clipboard.paste")}</span>
           </Btn>
         </Tooltip>
-        <Tooltip content={rotateTooltip}>
-          <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(-1)}>
-            <span>⟲</span>
-          </Btn>
-        </Tooltip>
-        <Tooltip content={rotateTooltip}>
-          <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(1)}>
-            <span>⟳</span>
-          </Btn>
-        </Tooltip>
+        {isRoad ? (
+          <Tooltip content={turnTooltip}>
+            <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(1)}>
+              <span>{t("clipboard.flip")}</span>
+            </Btn>
+          </Tooltip>
+        ) : (
+          <>
+            <Tooltip content={turnTooltip}>
+              <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(-1)}>
+                <span>⟲</span>
+              </Btn>
+            </Tooltip>
+            <Tooltip content={turnTooltip}>
+              <Btn style={CLIPBOARD_BTN_STYLE} $disabled={!state.canRotateMarkings} onClick={() => state.canRotateMarkings && cmdRotateMarkings(1)}>
+                <span>⟳</span>
+              </Btn>
+            </Tooltip>
+          </>
+        )}
       </ConfirmRow>
-      {state.pasteArmed && <PanelHint>{t("clipboard.paste.confirm")}</PanelHint>}
-      {state.pasteShown && (
-        <PanelHint>{t("clipboard.result", { pasted: state.pasteApplied, skipped: state.pasteSkipped })}</PanelHint>
+      {state.pasteArmed && <PanelHint>{t(text.confirm)}</PanelHint>}
+      {state.pasteShown && <PanelHint>{pasteResultText(t, state, isRoad)}</PanelHint>}
+    </>
+  );
+};
+
+// Named presets: saved copies of a junction's or a road's markings. C# keeps them as files
+// that every city shares, and lists here the ones that fit the selection: a junction's for a
+// junction, a road's for a road. A click on one pastes it the way Paste pastes the copy, so
+// Rotate and Flip above work afterwards; C# holds its second click (state.presetArmed), as
+// it holds Paste's, and the second click of a save under a name that is taken
+// (state.presetSaveArmed). C# also checks every name. Delete's second click is held here.
+// As long as MarkingPresetFile.kMaxNameLength.
+const PRESET_NAME_MAX = 48;
+
+// The preset's button fills its tooltip wrapper, which fills the row.
+const PRESET_BTN_STYLE = { flex: 1, minWidth: 0 };
+
+// The name field a preset's button turns into while it is renamed. `onDone` gets the name
+// to keep, or null to leave the old one.
+const PresetRenameInput = ({ name, onDone }: { name: string; onDone: (next: string | null) => void }) => {
+  const [draft, setDraft] = useState(name);
+  // Enter ends the rename and removes the field, which may blur it: only the first counts.
+  const done = useRef(false);
+  const finish = (next: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(next);
+  };
+  return (
+    <PresetNameInput
+      type="text"
+      autoFocus
+      value={draft}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value.slice(0, PRESET_NAME_MAX))}
+      onBlur={() => finish(draft)}
+      onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") finish(draft);
+        else if (e.key === "Escape") finish(null);
+      }}
+    />
+  );
+};
+
+const PresetSection = ({ state, isRoad = false }: { state: ToolStateVM; isRoad?: boolean }) => {
+  const t = useT();
+  const [name, setName] = useState("");
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const deleteConfirm = useKeyedConfirm<string>();
+
+  // A saved preset empties the name box.
+  useEffect(() => setName(""), [state.presetSavedTick]);
+
+  const save = () => {
+    if (state.canCopyMarkings) cmdSaveMarkingPreset(name);
+  };
+  const saveArmed = state.presetSaveArmed !== "";
+  const saveTooltip: StringKey = state.canCopyMarkings
+    ? (isRoad ? "preset.save.tooltip.road" : "preset.save.tooltip")
+    : (isRoad ? "preset.save.none.road" : "preset.save.none");
+
+  return (
+    <>
+      <SectionTitle>{t("section.presets")}</SectionTitle>
+      <PresetRow>
+        <PresetNameInput
+          type="text"
+          value={name}
+          placeholder={t("preset.name.placeholder")}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setName(e.target.value.slice(0, PRESET_NAME_MAX))}
+          onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement>) => {
+            if (e.key === "Enter") save();
+          }}
+        />
+        <Tooltip content={t(saveTooltip)}>
+          <Btn $disabled={!state.canCopyMarkings} $armed={saveArmed} onClick={save}>
+            <span>{t("preset.save")}</span>
+          </Btn>
+        </Tooltip>
+      </PresetRow>
+      {saveArmed && <PanelHint>{t("preset.save.confirm", { name: state.presetSaveArmed })}</PanelHint>}
+      {state.presets.length === 0 && <PanelHint>{t(isRoad ? "preset.none.road" : "preset.none")}</PanelHint>}
+      {state.presets.map((preset) => (
+        <PresetRow key={preset}>
+          {renaming === preset ? (
+            <PresetRenameInput
+              name={preset}
+              onDone={(next) => {
+                setRenaming(null);
+                // C# refuses an empty name with a message; the same name again is no rename.
+                if (next !== null && next.trim() !== preset) cmdRenameMarkingPreset(preset, next);
+              }}
+            />
+          ) : (
+            <Tooltip content={t(isRoad ? "preset.apply.tooltip.road" : "preset.apply.tooltip")}>
+              <Btn
+                style={PRESET_BTN_STYLE}
+                $armed={state.presetArmed === preset}
+                onClick={() => cmdApplyMarkingPreset(preset)}
+              >
+                <PresetName>{preset}</PresetName>
+              </Btn>
+            </Tooltip>
+          )}
+          <Tooltip content={t("preset.rename.tooltip")}>
+            <Btn onClick={() => setRenaming(preset)}>
+              <span>{t("preset.rename")}</span>
+            </Btn>
+          </Tooltip>
+          <Tooltip content={t(deleteConfirm.armed === preset ? "preset.delete.confirm" : "preset.delete.tooltip")}>
+            <Btn
+              $armed={deleteConfirm.armed === preset}
+              onClick={() => deleteConfirm.press(preset, () => cmdDeleteMarkingPreset(preset))}
+            >
+              <Trash size={12} color={T.colorDanger} />
+            </Btn>
+          </Tooltip>
+        </PresetRow>
+      ))}
+      {state.presetArmed !== "" && (
+        <PanelHint>{t(isRoad ? "preset.apply.confirm.road" : "preset.apply.confirm")}</PanelHint>
       )}
     </>
   );

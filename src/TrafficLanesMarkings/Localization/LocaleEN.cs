@@ -243,13 +243,13 @@ namespace TrafficLanesMarkings.Localization
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.CycleAreaStyleBinding)),
                     "While the marking tool is active, cycles the fill style for the NEXT area you close (Solid → Junction Box → White Stripes → Yellow Stripes → Green Bike → Red Bus → back). Default U. G87 styles fall back to Solid when G87 isn't installed." },
 
-                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.CopyMarkingsBinding)), "Copy junction markings (hotkey)" },
+                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.CopyMarkingsBinding)), "Copy markings (hotkey)" },
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.CopyMarkingsBinding)),
-                    "In the marking tool, with a junction selected: copies its hand-drawn lines and fills, its moved dots, its \"vanilla markings\" switch and each road's crosswalk paint switch. The copy is kept until the game is closed; it is not saved with the city. Default Ctrl+C. Only listens while that tool is active." },
+                    "In the marking tool, with a junction selected: copies its hand-drawn lines and fills, its moved dots, its \"vanilla markings\" switch and each road's crosswalk paint switch. With a road selected: copies its hand-drawn lines and fills, its moved dots, how each of the game's lines is drawn and its \"vanilla markings\" switch. The copy is kept until the game is closed; it is not saved with the city. Default Ctrl+C. Only listens while that tool is active." },
 
-                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.PasteMarkingsBinding)), "Paste junction markings (hotkey)" },
+                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.PasteMarkingsBinding)), "Paste markings (hotkey)" },
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.PasteMarkingsBinding)),
-                    "In the marking tool, with a junction selected: replaces its hand-drawn markings with the copied ones, road by road clockwise and dot by dot across each road, and sets its \"vanilla markings\" switch and each road's crosswalk paint switch to the copied ones. A line or fill with no matching dot is skipped. A junction that already has markings asks for a second press. Default Ctrl+V. Only listens while that tool is active." },
+                    "In the marking tool, with a junction selected: replaces its hand-drawn markings with the copied ones, road by road clockwise and dot by dot across each road, and sets its \"vanilla markings\" switch and each road's crosswalk paint switch to the copied ones. With a road selected: replaces its hand-drawn markings with a road's copied ones, dot by dot across the road and row by row along it, and sets how the game's lines are drawn and its \"vanilla markings\" switch. A junction's copy cannot be pasted on a road, nor a road's on a junction. A line or fill with no matching dot is skipped. A junction or road that already has markings asks for a second press. Default Ctrl+V. Only listens while that tool is active." },
 
                 { _setting.GetEnumValueLocaleID(TLMSetting.EdgeLineStyleEnum.WhiteSolid), "White solid" },
                 { _setting.GetEnumValueLocaleID(TLMSetting.EdgeLineStyleEnum.WhiteSolidThick), "White solid (thick)" },
