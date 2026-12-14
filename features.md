@@ -196,8 +196,6 @@
 - Hidden setting `UseVanillaLanesModifiedSystem` does the same for the system that feeds lanes to route planning (switches Vehicle Restrictions off).
 
 ## Planned
-
-
 - Add node
 - Remove node
 - Union nodes
