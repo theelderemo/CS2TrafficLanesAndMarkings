@@ -6,9 +6,16 @@
 // and a single <div> portalled to document.body renders the content outside the panel's
 // overflow and transforms.
 //
+// Each <Tooltip> is the owner of the tooltip it puts up, and only the owner can hide it or
+// swap its text. A <Tooltip> also hides its tooltip when it unmounts, because a target that
+// is removed under the pointer (a delete button that removes its own row) gets no mouse
+// leave.
+//
 // cohtml notes: the tooltip needs `display: block` (the default is flex, which wraps lines
 // badly); measurement after render uses setTimeout(0) rather than requestAnimationFrame; no
-// transform, and pointer-events: none so the tooltip never takes clicks.
+// transform, and pointer-events: none so the tooltip never takes clicks. Not known, and not
+// relied on: whether cohtml sends a mouse leave to a target that is removed, hidden or moved
+// from under a pointer that stays still. The hide on unmount is React's, not cohtml's.
 
 import {
   createContext,
@@ -17,6 +24,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -35,19 +43,30 @@ interface TooltipState {
   visible: boolean;
 }
 
+// One per <Tooltip>, for as long as it is mounted. Compared by identity only.
+type TooltipOwner = object;
+
 interface TooltipContextValue {
-  // keep: the tooltip is already on show for this target and only its text changed.
-  show: (content: ReactNode, rect: DOMRect, position: TooltipPosition, keep?: boolean) => void;
-  hide: () => void;
+  // keep: the tooltip is already on show for this owner and only its text changed. Ignored
+  // when the owner no longer has the tooltip.
+  show: (
+    owner: TooltipOwner,
+    content: ReactNode,
+    rect: DOMRect,
+    position: TooltipPosition,
+    keep?: boolean,
+  ) => void;
+  // Does nothing unless this owner put up the tooltip that is on show.
+  hide: (owner: TooltipOwner) => void;
 }
 
 const TooltipContext = createContext<TooltipContextValue | null>(null);
 
-// Returns no-ops without a provider, so a <Tooltip> outside one doesn't crash.
-const useTooltip = (): TooltipContextValue => {
-  const ctx = useContext(TooltipContext);
-  return ctx ?? { show: () => {}, hide: () => {} };
-};
+// No-ops without a provider, so a <Tooltip> outside one doesn't crash. One object, so the
+// effects that depend on show and hide don't run again on every render.
+const noTooltip: TooltipContextValue = { show: () => {}, hide: () => {} };
+
+const useTooltip = (): TooltipContextValue => useContext(TooltipContext) ?? noTooltip;
 
 const tooltipBaseStyle: CSSProperties = {
   position: "fixed",
@@ -79,13 +98,31 @@ export const TooltipProvider = ({ children }: { children: ReactNode }) => {
     visible: false,
   });
   const measureRef = useRef<HTMLDivElement>(null);
+  // The latest show call that has not been hidden: who made it, and a new object per call
+  // so the measure step can tell that it is still the current one.
+  const active = useRef<{ owner: TooltipOwner } | null>(null);
 
-  const show = useCallback((content: ReactNode, rect: DOMRect, position: TooltipPosition, keep?: boolean) => {
+  const show = useCallback((
+    owner: TooltipOwner,
+    content: ReactNode,
+    rect: DOMRect,
+    position: TooltipPosition,
+    keep?: boolean,
+  ) => {
+    // A text swap is only for the tooltip this owner has up: after another target took
+    // over, or after a hide, there is nothing of its own to swap.
+    if (keep && active.current?.owner !== owner) return;
+
+    const request = { owner };
+    active.current = request;
+
     // Render invisibly first to measure the box, then position it. With keep, a tooltip
     // that is on show stays where it is with the new text until it is measured again.
     setState((prev) => (keep && prev.visible ? { ...prev, content } : { content, left: 0, top: 0, visible: false }));
 
     setTimeout(() => {
+      // Hidden or replaced since: leave the screen to whoever has it now.
+      if (active.current !== request) return;
       if (!measureRef.current) return;
       const ttRect = measureRef.current.getBoundingClientRect();
       const screenW = window.innerWidth;
@@ -114,7 +151,9 @@ export const TooltipProvider = ({ children }: { children: ReactNode }) => {
     }, 0);
   }, []);
 
-  const hide = useCallback(() => {
+  const hide = useCallback((owner: TooltipOwner) => {
+    if (active.current?.owner !== owner) return;
+    active.current = null;
     setState((prev) => ({ ...prev, visible: false, content: null }));
   }, []);
 
@@ -154,6 +193,8 @@ export const Tooltip = ({
 }) => {
   const { show, hide } = useTooltip();
   const ref = useRef<HTMLSpanElement>(null);
+  // This <Tooltip>, as the provider knows it.
+  const owner = useRef<TooltipOwner>({}).current;
   // The pointer is on the target: between its mouse enter and its mouse leave.
   const hovered = useRef(false);
 
@@ -163,8 +204,12 @@ export const Tooltip = ({
   useEffect(() => {
     if (!hovered.current || !ref.current) return;
     if (typeof content === "object" && content !== null) return;
-    show(content, ref.current.getBoundingClientRect(), position, true);
-  }, [content, position, show]);
+    show(owner, content, ref.current.getBoundingClientRect(), position, true);
+  }, [content, position, show, owner]);
+
+  // A target removed while the pointer is on it gets no mouse leave. Layout effect, so the
+  // tooltip goes in the same frame as the target.
+  useLayoutEffect(() => () => hide(owner), [hide, owner]);
 
   return (
     <span
@@ -172,11 +217,11 @@ export const Tooltip = ({
       style={{ display: "flex" }}
       onMouseEnter={() => {
         hovered.current = true;
-        if (ref.current) show(content, ref.current.getBoundingClientRect(), position);
+        if (ref.current) show(owner, content, ref.current.getBoundingClientRect(), position);
       }}
       onMouseLeave={() => {
         hovered.current = false;
-        hide();
+        hide(owner);
       }}
     >
       {children}

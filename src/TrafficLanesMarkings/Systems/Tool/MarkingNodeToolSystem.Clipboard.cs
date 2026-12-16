@@ -1,6 +1,5 @@
 using Game.Input;
 using Unity.Entities;
-using TrafficLanesMarkings.Geometry;
 using TrafficLanesMarkings.Utilities;
 
 namespace TrafficLanesMarkings.Systems.Tool
@@ -202,8 +201,10 @@ namespace TrafficLanesMarkings.Systems.Tool
         /// it is; one that already has markings needs a second press within
         /// <see cref="kPasteConfirmSeconds"/>. The same on a selected road, where the two
         /// rotations are as copied and end for end, and a choice for one of the game's lines
-        /// counts as a marking it already has. A junction's copy does not go on a road, nor a
-        /// road's on a junction.</summary>
+        /// counts as a marking it already has. A road's copy of choices for the game's lines
+        /// with nothing drawn goes on the way round that sets the most of them; a road where
+        /// neither way sets one is left as it is, like a junction no rotation fits. A
+        /// junction's copy does not go on a road, nor a road's on a junction.</summary>
         public void PasteMarkings()
         {
             if (!OwnerSelected) return;
@@ -268,8 +269,7 @@ namespace TrafficLanesMarkings.Systems.Tool
         private void ApplyClipboard(MarkingClipboard source, int rotation)
         {
             // A half-picked line or a fill being drawn refers to the lines about to go.
-            if (_state == MarkingToolState.SourceSelected) DropSource();
-            if (_state == MarkingToolState.AreaSelecting) LeaveAreaSelecting();
+            DropUnfinished();
             _pasteArmedNode = Entity.Null;
             _pasteArmedPreset = null;
             if (!MarkingClipboardUtils.Paste(EntityManager, _selectedNode, source, rotation, out var result)) return;
@@ -289,13 +289,9 @@ namespace TrafficLanesMarkings.Systems.Tool
             PasteSkipped = result.skipped;
             PasteTick++;
 
-            // Dots may have moved and every line and fill index is new.
-            _endpoints = MarkingEndpointExtractor.Extract(EntityManager, _selectedNode);
-            RefreshIntersectionAnchors();
-            _lastClickedLine = -1; // collapses the panel row that was open
-            _lastClickedTick++;
-            _hoveredLineInGame = -1;
-            _hoveredAreaInGame = -1;
+            // Dots, crossing anchors, the open panel row and the hover (nothing is half-picked
+            // or being drawn by now; _selectedNode is the junction or road Paste accepted).
+            RefreshSelection(_selectedNode);
             log.Debug($"tool: pasted markings on node #{_selectedNode.Index}, rotation {rotation}: {result.drawn} line(s) and fill(s), {result.movedDots} moved dot(s), {result.lineChoices} game line choice(s), {result.skipped} skipped; another way round: {_pasteOtherWay}");
         }
     }

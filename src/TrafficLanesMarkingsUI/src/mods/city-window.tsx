@@ -232,7 +232,7 @@ const ResultLine = ({ result, t }: { result: CityResultVM; t: Translate }) => {
   }
   return (
     <Result $ok>
-      {label}: {t(ACTION_TEXT[result.action].result, { a: result.a, b: result.b })}
+      {label}. {t(ACTION_TEXT[result.action].result, { a: result.a, b: result.b })}
     </Result>
   );
 };

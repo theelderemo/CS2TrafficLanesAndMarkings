@@ -334,6 +334,8 @@ namespace TrafficLanesMarkings.Systems.UI
             {
                 ResetMarkings(EntityManager, _tool.SelectedEdge);
                 MarkingEdgeLines.Reset(EntityManager, _tool.SelectedEdge);
+                // Moved dots are back in place; nothing half-picked or drawn outlives the lines.
+                _tool.RefreshSelection(_tool.SelectedEdge);
                 ClearUIHover();
                 log.Debug($"UI: full reset of road #{_tool.SelectedEdge.Index}");
                 return;
@@ -341,6 +343,7 @@ namespace TrafficLanesMarkings.Systems.UI
             if (!TryGetSelectedNode("ResetNode", out var node)) return;
 
             ResetMarkings(EntityManager, node);
+            _tool.RefreshSelection(node);
             ClearUIHover();
             log.Debug($"UI: full reset of node#{node.Index} — lines, areas and vanilla override cleared");
         }

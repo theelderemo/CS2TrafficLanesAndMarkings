@@ -14,6 +14,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TrafficLanesMarkings.Components;
 using TrafficLanesMarkings.Systems.Emission;
+using TrafficLanesMarkings.Systems.Tool;
 using TrafficLanesMarkings.Systems.UI;
 using TrafficLanesMarkings.Utilities;
 
@@ -87,6 +88,8 @@ namespace TrafficLanesMarkings.Systems.City
 
         private CityConfigurationSystem _cityConfigurationSystem;
         private PrefabSystem _prefabSystem;
+        // Told when a reset or an import replaces the markings of what it has selected.
+        private MarkingNodeToolSystem _markingTool;
         private EntityQuery _movingQuery;
         private EntityQuery _parkedQuery;
         private EntityQuery _ruleNodeQuery;
@@ -139,6 +142,7 @@ namespace TrafficLanesMarkings.Systems.City
             s_Instance = this;
             _cityConfigurationSystem = World.GetOrCreateSystemManaged<CityConfigurationSystem>();
             _prefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            _markingTool = World.GetOrCreateSystemManaged<MarkingNodeToolSystem>();
             _movingQuery = GetEntityQuery(new EntityQueryDesc
             {
                 All = new[] { ComponentType.ReadOnly<Vehicle>() },
@@ -300,8 +304,16 @@ namespace TrafficLanesMarkings.Systems.City
                 int end = Math.Min(_cursor + kBatch, _markingsData.places.Count);
                 for (; _cursor < end; _cursor++)
                 {
-                    if (_markingsImporter.Apply(_cursor)) _a++;
-                    else _b++;
+                    if (_markingsImporter.Apply(_cursor, out Entity pasted))
+                    {
+                        _a++;
+                        // The marking tool may have this junction or road selected.
+                        _markingTool.RefreshSelection(pasted);
+                    }
+                    else
+                    {
+                        _b++;
+                    }
                 }
                 if (_cursor >= _markingsData.places.Count)
                 {
@@ -335,6 +347,8 @@ namespace TrafficLanesMarkings.Systems.City
                     {
                         _a++;
                     }
+                    // The marking tool may have this junction or road selected.
+                    _markingTool.RefreshSelection(entity);
                     changed++;
                 }
                 else if (isNode)

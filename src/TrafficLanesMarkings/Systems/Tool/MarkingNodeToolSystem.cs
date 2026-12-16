@@ -419,6 +419,36 @@ namespace TrafficLanesMarkings.Systems.Tool
             _state = MarkingToolState.NodeSelected;
         }
 
+        /// <summary>Forgets a half-picked line and a fill being drawn: both refer to the dots
+        /// and lines as they were.</summary>
+        private void DropUnfinished()
+        {
+            if (_state == MarkingToolState.SourceSelected) DropSource();
+            if (_state == MarkingToolState.AreaSelecting) LeaveAreaSelecting();
+        }
+
+        /// <summary>Brings the tool's picture of the selection back in line with what is
+        /// stored on it, after the markings of <paramref name="owner"/> were replaced as a
+        /// whole: a paste or rotate (ApplyClipboard), the panel's Reset
+        /// (TLMUISystem.OnResetNode), and Reset all markings and Import markings of the City
+        /// settings (CityMaintenanceSystem). Does nothing unless <paramref name="owner"/> is
+        /// the selected junction or road. Drops a half-picked line and a fill being drawn,
+        /// reads the dots and the crossing anchors again, collapses the panel row that was
+        /// open and clears the in-game hover. The paste link is not touched: WatchPasteLink
+        /// ends it when what is stored is no longer what the paste wrote.</summary>
+        public void RefreshSelection(Entity owner)
+        {
+            if (owner == Entity.Null || owner != _selectedNode) return;
+            DropUnfinished();
+            // Dots may have moved and every line and fill index is new.
+            _endpoints = MarkingEndpointExtractor.Extract(EntityManager, _selectedNode);
+            RefreshIntersectionAnchors();
+            _lastClickedLine = -1; // collapses the panel row that was open
+            _lastClickedTick++;
+            _hoveredLineInGame = -1;
+            _hoveredAreaInGame = -1;
+        }
+
         /// <summary>Removes the line between the two endpoints (in either direction) if it
         /// exists, otherwise adds it, as in Traffic. On removal,
         /// MarkingTopologySystem.OnLineRemoved reindexes the segment buffer so per-segment

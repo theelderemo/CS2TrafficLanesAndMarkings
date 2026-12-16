@@ -158,7 +158,7 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
   - Reset all traffic rules: removes every lane connector, lane arrow, priority sign, junction restriction, speed limit, parking ban and vehicle restriction, and gives crossings and traffic lights back to the game, including those changed with the game's own road tools. Takes a few seconds in a large city.
   - Reset all markings: everything made with the marking editor, on junctions and on roads, city-wide: lines, fills, moved dots, hidden or repainted game lines and the hide switches.
   - Export and Import of the traffic rules to a text file per city name in `ModsData/TrafficLanesMarkings/TrafficRules` under the game's user data folder. Import finds each junction and road by position and road type, applies what matches, skips the rest and reports both counts; rules already in the city stay.
-  - Export markings and Import markings: the same for the marking editor's work, to a text file per city name in `ModsData/TrafficLanesMarkings/Markings`. Import puts the markings back on every junction and road it finds, the same way round. One that already has markings of yours, or a junction that has a different number of roads now, is left alone and counted as skipped.
+  - Export markings and Import markings: the same for the marking editor's work, to a text file per city name in `ModsData/TrafficLanesMarkings/Markings`. Import puts the markings back on every junction and road it finds, the same way round. One that already has markings of yours, a junction that has a different number of roads now, or one where nothing of its markings fits any more, is left alone and counted as skipped.
 
 ### Markings
 

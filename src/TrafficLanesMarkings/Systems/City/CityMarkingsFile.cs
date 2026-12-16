@@ -259,8 +259,9 @@ namespace TrafficLanesMarkings.Systems.City
         public int RoadsChanged { get; private set; }
         /// <summary>Skipped: it already has markings.</summary>
         public int Occupied { get; private set; }
-        /// <summary>Skipped: none of its lines, fills or moved dots has a place there now, or
-        /// the file holds nothing for it.</summary>
+        /// <summary>Skipped: none of its lines, fills or moved dots has a place there now; for
+        /// a road with choices for the game's lines and nothing drawn, none of the choices
+        /// has its line on the road now; or the file holds nothing for it.</summary>
         public int NoFit { get; private set; }
         /// <summary>On the junctions and roads that were pasted: lines, fills, moved dots and
         /// line choices that had no place there.</summary>
@@ -291,12 +292,13 @@ namespace TrafficLanesMarkings.Systems.City
         }
 
         /// <summary>Pastes the markings of one junction or road of the file. False when it
-        /// was skipped.</summary>
-        public bool Apply(int index)
+        /// was skipped. <paramref name="owner"/> is the junction or road it was looked up as,
+        /// Entity.Null when it is not in this city.</summary>
+        public bool Apply(int index, out Entity owner)
         {
             MarkedPlace place = _data.places[index];
             MarkingClipboard markings = place.markings;
-            Entity owner = markings.isRoad ? _finder.EdgeOf(_ids[index]) : _finder.NodeOf(_ids[index]);
+            owner = markings.isRoad ? _finder.EdgeOf(_ids[index]) : _finder.NodeOf(_ids[index]);
             // CanPaste: what was found is still a junction, or a road.
             if (owner == Entity.Null || _em.HasComponent<Deleted>(owner) || !MarkingClipboardUtils.CanPaste(_em, owner, markings))
             {
@@ -320,12 +322,16 @@ namespace TrafficLanesMarkings.Systems.City
                 return false;
             }
             int rotation = MarkingClipboardUtils.HomeRotation(_em, owner, markings);
-            // As a paste by hand (MarkingClipboardUtils.TryBestRotation): where none of the
-            // lines, fills or moved dots has a place, nothing is written.
-            if (markings.HasDrawings)
+            // The rule of a paste by hand (MarkingClipboardUtils.TryBestRotation), at the one
+            // rotation the import uses: nothing is written where none of the lines, fills or
+            // moved dots has a place, nor, for a road's entry of choices for the game's lines
+            // with nothing drawn, where none of the choices has its line on the road. An entry
+            // of other switches only goes on as it is.
+            bool choicesOnly = !markings.HasDrawings && markings.isRoad && markings.edgeLines.Count > 0;
+            if (markings.HasDrawings || choicesOnly)
             {
-                MarkingClipboardUtils.Preview(_em, owner, markings, rotation, out int pasted, out _, out int movedDots, out _);
-                if (pasted + movedDots == 0)
+                MarkingClipboardUtils.Preview(_em, owner, markings, rotation, out int pasted, out _, out int movedDots, out int switches);
+                if (choicesOnly ? switches == 0 : pasted + movedDots == 0)
                 {
                     NoFit++;
                     return false;
