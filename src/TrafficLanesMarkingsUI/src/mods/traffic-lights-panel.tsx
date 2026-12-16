@@ -1,6 +1,7 @@
 import {
   ChangeEvent,
   CSSProperties,
+  Fragment,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   useEffect,
@@ -13,6 +14,7 @@ import {
   cmdTlCreate,
   cmdTlConvert,
   cmdTlSelectStep,
+  cmdTlSetFollow,
   cmdTlAddStep,
   cmdTlRemoveStep,
   cmdTlMoveStep,
@@ -37,10 +39,12 @@ import {
   PRESET_SPLIT,
   PRESET_OPPOSITE,
 } from "../hooks/useTrafficLights";
+import { useToolHint, TIMED_TRAFFIC_LIGHTS_TOOL_KEY } from "../hooks/useToolbar";
 import { useKeyedConfirm } from "../hooks/useConfirm";
 import { TooltipProvider, Tooltip } from "../components/Tooltip";
 import { useT } from "../i18n";
 import { Box, BoxHeader, BoxTitle } from "./toolbox.styles";
+import { MESSAGES } from "./toolbar";
 import {
   TlBody,
   TlNote,
@@ -48,6 +52,8 @@ import {
   TlRow,
   TlStatus,
   TlMeasure,
+  TlConfirm,
+  TlMessage,
   TlBtn,
   StepRow,
   StepName,
@@ -63,6 +69,8 @@ type Translate = ReturnType<typeof useT>;
 // it, and the place is saved in the mod settings (GetTimedLightsLayout).
 const DEFAULT_POS = { x: 290, y: 110 };
 const KEEP_ON_SCREEN = 40;
+// Steps a program can have (TrafficLightProgram.kMaxSteps).
+const MAX_STEPS = 16;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 
@@ -150,12 +158,13 @@ const Status = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
 const Steps = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
   const confirm = useKeyedConfirm<number>();
   const shown = vm.phase === 0 && vm.currentStep >= 0 ? vm.currentStep : -1;
+  const full = vm.steps.length >= MAX_STEPS;
   return (
     <>
       <TlSection>{t("timedLights.steps")}</TlSection>
       {vm.steps.map((step, index) => (
+        <Fragment key={index}>
         <StepRow
-          key={index}
           $editing={index === vm.editStep}
           $shown={index === shown && (vm.running || vm.test)}
           onClick={() => cmdTlSelectStep(index)}
@@ -178,6 +187,8 @@ const Steps = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
             <SmallBtn
               onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
                 e.stopPropagation();
+                // The rows change places: a remove that waits would name another step.
+                confirm.disarm();
                 cmdTlMoveStep(index, -1);
               }}
             >
@@ -188,6 +199,7 @@ const Steps = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
             <SmallBtn
               onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
                 e.stopPropagation();
+                confirm.disarm();
                 cmdTlMoveStep(index, 1);
               }}
             >
@@ -208,20 +220,43 @@ const Steps = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
             </Tooltip>
           )}
         </StepRow>
+        {/* Under its row, so the button stays where the second click will land. */}
+        {confirm.armed === index && (
+          <TlConfirm>{t("timedLights.removeStep.confirmLine", { step: stepTitle(t, step, index) })}</TlConfirm>
+        )}
+        </Fragment>
       ))}
       <TlRow>
         <Tooltip content={t("timedLights.addStep.tooltip")}>
-          <TlBtn $disabled={vm.steps.length >= 16} onClick={() => cmdTlAddStep(false)}>
+          <TlBtn
+            $disabled={full}
+            onClick={() => {
+              if (full) return;
+              confirm.disarm();
+              cmdTlAddStep(false);
+            }}
+          >
             {t("timedLights.addStep")}
           </TlBtn>
         </Tooltip>
         <Tooltip content={t("timedLights.addScramble.tooltip")}>
-          <TlBtn $disabled={vm.steps.length >= 16} onClick={() => cmdTlAddStep(true)}>
+          <TlBtn
+            $disabled={full}
+            onClick={() => {
+              if (full) return;
+              confirm.disarm();
+              cmdTlAddStep(true);
+            }}
+          >
             {t("timedLights.addScramble")}
           </TlBtn>
         </Tooltip>
       </TlRow>
-      <TlNote>{t("timedLights.editHint", { step: stepTitle(t, vm.steps[vm.editStep], vm.editStep) })}</TlNote>
+      <TlNote>
+        {t(vm.follow ? "timedLights.followHint" : "timedLights.editHint", {
+          step: stepTitle(t, vm.steps[vm.editStep], vm.editStep),
+        })}
+      </TlNote>
     </>
   );
 };
@@ -247,7 +282,6 @@ const Presets = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => (
 );
 
 const Program = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
-  const confirm = useKeyedConfirm<string>();
   return (
     <>
       <Status vm={vm} t={t} />
@@ -263,6 +297,15 @@ const Program = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
         <Tooltip content={t("timedLights.skip.tooltip")}>
           <TlBtn $disabled={!vm.running && !vm.test} onClick={() => cmdTlSkip()}>
             {t("timedLights.skip")}
+          </TlBtn>
+        </Tooltip>
+        <Tooltip content={t("timedLights.follow.tooltip")}>
+          <TlBtn
+            $active={vm.follow}
+            $disabled={!vm.running && !vm.test}
+            onClick={() => (vm.running || vm.test) && cmdTlSetFollow(!vm.follow)}
+          >
+            {t("timedLights.follow")}
           </TlBtn>
         </Tooltip>
       </TlRow>
@@ -301,12 +344,15 @@ const Program = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
         <Tooltip content={t("timedLights.rotate.tooltip")}>
           <TlBtn onClick={() => cmdTlRotate(1)}>⟳</TlBtn>
         </Tooltip>
-        <Tooltip content={t(confirm.armed === "remove" ? "timedLights.remove.confirm" : "timedLights.remove.tooltip")}>
-          <TlBtn $armed={confirm.armed === "remove"} onClick={() => confirm.press("remove", () => cmdTlRemove())}>
+        {/* The two presses are counted in C# (TimedTrafficLightToolSystem.RemoveProgram), so
+            the reset key and this button share them. */}
+        <Tooltip content={t(vm.removeArmed ? "timedLights.remove.confirm" : "timedLights.remove.tooltip")}>
+          <TlBtn $armed={vm.removeArmed} onClick={() => cmdTlRemove()}>
             {t("timedLights.remove")}
           </TlBtn>
         </Tooltip>
       </TlRow>
+      {vm.removeArmed && <TlConfirm>{t("timedLights.remove.confirmLine")}</TlConfirm>}
       {!vm.inGroup && (
         <>
           <TlNote>{t("timedLights.preset.replace")}</TlNote>
@@ -323,6 +369,7 @@ const Program = ({ vm, t }: { vm: TimedLightsVM; t: Translate }) => {
 export const TrafficLightsPanel = () => {
   const t = useT();
   const vm = useTimedLights();
+  const hint = useToolHint();
   const saved = useTimedLightsLayout();
   const [live, setLive] = useState<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<{ startX: number; startY: number; x: number; y: number } | null>(null);
@@ -367,6 +414,9 @@ export const TrafficLightsPanel = () => {
     minHeight: 0,
   };
 
+  // The tool's message, shown here too: the tool box, which shows it, may be closed.
+  const message = hint.tool === TIMED_TRAFFIC_LIGHTS_TOOL_KEY && hint.message ? MESSAGES[hint.message] : undefined;
+
   let body;
   if (!vm.selected) {
     body = <TlNote>{t("timedLights.select")}</TlNote>;
@@ -405,7 +455,10 @@ export const TrafficLightsPanel = () => {
         <BoxHeader onMouseDown={startDrag}>
           <BoxTitle>{t("timedLights.title")}</BoxTitle>
         </BoxHeader>
-        <TlBody>{body}</TlBody>
+        <TlBody>
+          {body}
+          {message && <TlMessage>{t(message)}</TlMessage>}
+        </TlBody>
       </Box>
     </TooltipProvider>,
     document.body,

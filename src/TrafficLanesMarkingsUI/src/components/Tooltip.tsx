@@ -2,8 +2,9 @@
 // all. Adapted from TrafficToolEssentials' tooltip-context.tsx.
 //
 // TooltipProvider holds the one active tooltip, <Tooltip> wraps a target and calls
-// show/hide on mouse enter/leave, and a single <div> portalled to document.body renders the
-// content outside the panel's overflow and transforms.
+// show/hide on mouse enter/leave (and show again when its text changes under the pointer),
+// and a single <div> portalled to document.body renders the content outside the panel's
+// overflow and transforms.
 //
 // cohtml notes: the tooltip needs `display: block` (the default is flex, which wraps lines
 // badly); measurement after render uses setTimeout(0) rather than requestAnimationFrame; no
@@ -15,6 +16,7 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -34,7 +36,8 @@ interface TooltipState {
 }
 
 interface TooltipContextValue {
-  show: (content: ReactNode, rect: DOMRect, position: TooltipPosition) => void;
+  // keep: the tooltip is already on show for this target and only its text changed.
+  show: (content: ReactNode, rect: DOMRect, position: TooltipPosition, keep?: boolean) => void;
   hide: () => void;
 }
 
@@ -77,9 +80,10 @@ export const TooltipProvider = ({ children }: { children: ReactNode }) => {
   });
   const measureRef = useRef<HTMLDivElement>(null);
 
-  const show = useCallback((content: ReactNode, rect: DOMRect, position: TooltipPosition) => {
-    // Render invisibly first to measure the box, then position it.
-    setState({ content, left: 0, top: 0, visible: false });
+  const show = useCallback((content: ReactNode, rect: DOMRect, position: TooltipPosition, keep?: boolean) => {
+    // Render invisibly first to measure the box, then position it. With keep, a tooltip
+    // that is on show stays where it is with the new text until it is measured again.
+    setState((prev) => (keep && prev.visible ? { ...prev, content } : { content, left: 0, top: 0, visible: false }));
 
     setTimeout(() => {
       if (!measureRef.current) return;
@@ -150,15 +154,30 @@ export const Tooltip = ({
 }) => {
   const { show, hide } = useTooltip();
   const ref = useRef<HTMLSpanElement>(null);
+  // The pointer is on the target: between its mouse enter and its mouse leave.
+  const hovered = useRef(false);
+
+  // The text can change while the pointer rests on the target (a two-click button after
+  // its first click): show the new one. Text only: an element is a new object on every
+  // render and would bring the tooltip up again each time.
+  useEffect(() => {
+    if (!hovered.current || !ref.current) return;
+    if (typeof content === "object" && content !== null) return;
+    show(content, ref.current.getBoundingClientRect(), position, true);
+  }, [content, position, show]);
 
   return (
     <span
       ref={ref}
       style={{ display: "flex" }}
       onMouseEnter={() => {
+        hovered.current = true;
         if (ref.current) show(content, ref.current.getBoundingClientRect(), position);
       }}
-      onMouseLeave={hide}
+      onMouseLeave={() => {
+        hovered.current = false;
+        hide();
+      }}
     >
       {children}
     </span>

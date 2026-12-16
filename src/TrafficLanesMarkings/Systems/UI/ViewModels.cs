@@ -67,7 +67,9 @@ namespace TrafficLanesMarkings.Systems.UI
     /// TimedLightsVM in hooks/useTrafficLights.ts. <c>state</c>: "none" (no program),
     /// "manual" or "timed". <c>phase</c> is TrafficLightPhase; <c>elapsed</c> the seconds
     /// spent in it. <c>wait</c> and <c>flow</c> are the vehicles the adaptive timing last
-    /// compared, for the whole group.</summary>
+    /// compared, for the whole group. <c>follow</c>: the program runs or is tested and
+    /// <c>editStep</c> moves on with it. <c>removeArmed</c>: the next press of Remove or of
+    /// the reset key removes the program.</summary>
     public class TimedLightsVM
     {
         public bool active;
@@ -86,6 +88,8 @@ namespace TrafficLanesMarkings.Systems.UI
         public float wait;
         public float flow;
         public int editStep;
+        public bool follow;
+        public bool removeArmed;
         public TimedStepVM[] steps = Array.Empty<TimedStepVM>();
         public bool hasClipboard;
         public bool canPaste;

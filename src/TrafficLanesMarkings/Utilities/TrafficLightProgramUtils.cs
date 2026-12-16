@@ -582,6 +582,9 @@ namespace TrafficLanesMarkings.Utilities
             return index;
         }
 
+        /// <summary>Removes a step at every junction of the group; the last one stays. A
+        /// timeline that decides the signals and stood on that step, or was changing to it,
+        /// changes over to the next step.</summary>
         public static bool RemoveStep(EntityManager em, Entity node, int index)
         {
             if (!HasProgram(em, node)) return false;
@@ -604,10 +607,20 @@ namespace TrafficLanesMarkings.Utilities
             var program = Get(em, leader);
             if (program.step == index || program.nextStep == index)
             {
-                program.step = (byte)math.min(index, count - 2);
-                program.nextStep = program.step;
-                program.phase = TrafficLightPhase.Green;
-                program.frames = 0;
+                if (IsActive(program))
+                {
+                    // The step was on show, or a change-over led to it. The junctions leave
+                    // what they show now through amber and all red, like any step change,
+                    // for the step that came after it (its number after the removal).
+                    TakeOver(em, leader, ref program, (byte)(index % (count - 1)));
+                }
+                else
+                {
+                    program.step = (byte)math.min(index, count - 2);
+                    program.nextStep = program.step;
+                    program.phase = TrafficLightPhase.Green;
+                    program.frames = 0;
+                }
                 em.SetComponentData(leader, program);
             }
             ShiftTimeline(em, leader, s => s > index ? s - 1 : s);

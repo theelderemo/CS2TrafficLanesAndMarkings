@@ -155,8 +155,11 @@ namespace TrafficLanesMarkings
             {
                 useVanillaLanes = true;
                 log.Warn("another mod replaces LaneSystem: left to it, TLM lane tools will not work this session");
-                ModConflicts.Show("Traffic, Lanes & Markings: lane tools are off",
-                    ModConflicts.StopReason + " Lane Connectors, Lane Arrows, Priority Signs and Speed Limits are switched off for this session. Remove or disable one of the two mods and restart the game to get them back.");
+                ModConflicts.Show("Traffic, Lanes & Markings: running as a markings mod",
+                    ModConflicts.StopReason
+                    + "\n\nStill working: the marking editor and every marking feature, traffic lights (toggle, manual and timed), parking restrictions, vehicle restrictions, pedestrian crossings and City settings."
+                    + "\n\nOff for this session: Lane Connectors, Lane Arrows, Priority Signs, Speed Limits, and the U-turn, lane changing and turn on red rules and policies. Use the other mod for those."
+                    + "\n\nTo get them back in Traffic, Lanes & Markings, remove or disable the other mod and restart the game.");
             }
             else if (!ModConflicts.Claim<LaneSystem, CustomLaneSystem>(world, LaneConnectorToolSystem.kToolKey, LaneArrowToolSystem.kToolKey, PrioritySignToolSystem.kToolKey, SpeedLimitToolSystem.kToolKey))
             {

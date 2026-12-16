@@ -50,6 +50,25 @@ export const TlMeasure = styled.div<{ $ending?: boolean }>`
   color: ${(p) => (p.$ending ? T.colorWarning : T.colorTextMuted)};
 `;
 
+// Under a remove button that waits for its second click: says what the click will do.
+export const TlConfirm = styled.div`
+  margin-bottom: ${T.space1};
+  padding: 0 ${T.space1};
+  font-size: ${T.fontSizeSm};
+  line-height: ${T.lineHeightBase};
+  font-weight: ${T.fontWeightMedium};
+  color: ${T.colorDanger};
+`;
+
+// The tool's message (why a click was refused), as in the tool box's hints.
+export const TlMessage = styled.div`
+  margin-top: ${T.space1};
+  font-size: ${T.fontSizeSm};
+  line-height: ${T.lineHeightBase};
+  font-weight: ${T.fontWeightMedium};
+  color: ${T.colorWarning};
+`;
+
 export const TlBtn = styled.button<{ $active?: boolean; $armed?: boolean; $disabled?: boolean }>`
   height: 24rem;
   margin: 2rem;

@@ -52,10 +52,11 @@ namespace TrafficLanesMarkings.Systems.City
         // Matched against ModManager.ModInfo.asset.name, the mod's assembly name. [V] = name
         // confirmed, [?] = believed, not confirmed against the mod itself.
         //   TownRoadLane [V]: the mod this one is forked from; replaces SecondaryLaneSystem.
-        //   Traffic [?] (krzychu124): believed to replace LaneSystem (todo.md 2.5). If the
-        //     name is wrong the entry never matches and the behaviour check still catches a
+        //   Traffic [V] (krzychu124): name confirmed from its project file (Traffic.csproj, no
+        //     AssemblyName override). Replaces LaneSystem; the behaviour check also catches a
         //     LaneSystem that was disabled before TLM loaded.
-        //   C2VM.TrafficLightsEnhancement [?]: believed to replace the traffic light systems.
+        //   C2VM.TrafficLightsEnhancement [V]: name confirmed from its project file
+        //     (AssemblyName). Believed to replace the traffic light systems.
         //     TLM replaces neither today; its turn on red writes signals after the game's
         //     TrafficLightSystem, so it may not show next to another signal system.
         // Considered and not listed: Road Builder (no system both mods replace is known),
@@ -70,12 +71,12 @@ namespace TrafficLanesMarkings.Systems.City
             new KnownMod
             {
                 assembly = "Traffic", title = "Traffic", reaction = Reaction.StopLaneSystem,
-                reason = "Both mods replace the game's lane-building system.",
+                reason = "Both mods build the game's traffic lanes and only one can, so Traffic, Lanes & Markings leaves that to Traffic.",
             },
             new KnownMod
             {
                 assembly = "C2VM.TrafficLightsEnhancement", title = "Traffic Lights Enhancement", reaction = Reaction.SoftWarning,
-                reason = "It runs its own traffic light system, so turn on red from Junction Restrictions may have no effect.",
+                reason = "It runs its own traffic light system. Markings and the lane tools work next to it. For traffic lights use one of the two mods: manual and timed traffic lights here have not been tested with it, and turn on red may have no effect. To leave the lights to it, switch Timed Traffic Lights off in City settings, Features.",
             },
         };
 

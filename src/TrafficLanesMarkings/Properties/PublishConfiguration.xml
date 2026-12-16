@@ -108,6 +108,10 @@ A City settings window, saved with each city:
 ## Other important stuff
 - **Built for game version 1.7.0f1.** 
 - **Zero Silent Conflicts:** TLM scans on load and warns you if another mod replaces the same parts of the game. If you run it alongside another mod sharing the same mod options, **TLM will flat-out refuse to run and tell you exactly why** instead of letting two mods quietly chew your save file into confetti.
+- **Next to Traffic:** it runs, as a markings mod. Only one mod can build the game's lanes, so TLM leaves that to Traffic for the session and tells you so at startup.
+  - Still works: the marking editor and every marking feature, traffic lights (toggle, manual, timed), parking restrictions, vehicle restrictions, pedestrian crossings, and City settings.
+  - Off: Lane Connectors, Lane Arrows, Priority Signs, Speed Limits, the U turn, lane changing and turn on red rules and policies, and the crash guard. Use Traffic for those.
+- **Next to Traffic Lights Enhancement:** markings and the lane tools work. For traffic lights pick one mod: TLM's manual and timed lights are untested with it, and turn on red may do nothing. To leave the lights to it, switch Timed Traffic Lights off in City settings.
 - **Vanilla Parity:** Any junction without custom Lane Connectors is built identically to vanilla. Standard traffic light toggles work like the game's own traffic light option and leave no extra junk behind.
 - **Patch-Day Eject** Did a surprise game update obliterate the lane system while you're mid build? Flip the emergency setting (how to is in [features](https://github.com/theelderemo/CS2TrafficLanesAndMarkings/blob/main/features.md), under Compatibility and safety) to hand lane building right back to vanilla (turning the lane tools off) so your city keeps running until a hotfix lands.
 - **A vehicle ban is absolute.** A banned vehicle cannot reach buildings that are only on that road. Ban trucks on a shopping street and its shops get no deliveries.

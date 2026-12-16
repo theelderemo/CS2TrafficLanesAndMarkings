@@ -299,8 +299,9 @@ const HINTS: Record<string, StringKey[]> = {
   ],
 };
 
-// Text per message key (TLMToolSystemBase.MessageKey).
-const MESSAGES: Record<string, StringKey> = {
+// Text per message key (TLMToolSystemBase.MessageKey). Also read by the Timed Traffic
+// Lights window, which is on screen with the tool box closed.
+export const MESSAGES: Record<string, StringKey> = {
   "trafficLights.levelCrossing": "message.trafficLights.levelCrossing",
   "trafficLights.roundabout": "message.trafficLights.roundabout",
   "prioritySigns.signals": "message.prioritySigns.signals",
@@ -335,6 +336,7 @@ const MESSAGES: Record<string, StringKey> = {
   "timedTrafficLights.inGroup": "message.timedTrafficLights.inGroup",
   "timedTrafficLights.copied": "message.timedTrafficLights.copied",
   "timedTrafficLights.pasteMismatch": "message.timedTrafficLights.pasteMismatch",
+  "timedTrafficLights.lastStep": "message.timedTrafficLights.lastStep",
   "markings.copied": "message.markings.copied",
   "markings.copied.road": "message.markings.copied.road",
   "markings.nothingToCopy": "message.markings.nothingToCopy",

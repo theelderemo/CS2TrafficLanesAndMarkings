@@ -32,6 +32,8 @@ export interface TimedLightsVM {
   wait: number;        // vehicles waiting on red, as last measured (whole group)
   flow: number;        // vehicles flowing on green
   editStep: number;    // the step whose lights the map shows
+  follow: boolean;     // running or in Test, and editStep moves on with the program
+  removeArmed: boolean; // the next press of Remove or of the reset key removes the program
   steps: TimedStepVM[];
   hasClipboard: boolean;
   canPaste: boolean;
@@ -65,6 +67,8 @@ const NONE: TimedLightsVM = {
   wait: 0,
   flow: 0,
   editStep: 0,
+  follow: false,
+  removeArmed: false,
   steps: [],
   hasClipboard: false,
   canPaste: false,
@@ -85,7 +89,8 @@ export const useTimedLightsLayout = (): ToolboxLayoutVM => useValue(TIMED_LAYOUT
 export const cmdTlCreate = (preset: number) => trigger(BINDING_GROUP, "TlCreate", preset);
 export const cmdTlConvert = () => trigger(BINDING_GROUP, "TlConvert");
 export const cmdTlSelectStep = (index: number) => trigger(BINDING_GROUP, "TlSelectStep", index);
-export const cmdTlAddStep = (scramble: boolean) => trigger(BINDING_GROUP, "TlAddStep", scramble);
+export const cmdTlSetFollow = (on: boolean) => trigger(BINDING_GROUP, "TlSetFollow", on);
+export const cmdTlAddStep =(scramble: boolean) => trigger(BINDING_GROUP, "TlAddStep", scramble);
 export const cmdTlRemoveStep = (index: number) => trigger(BINDING_GROUP, "TlRemoveStep", index);
 export const cmdTlMoveStep = (index: number, direction: number) => trigger(BINDING_GROUP, "TlMoveStep", index, direction);
 export const cmdTlRenameStep = (index: number, name: string) => trigger(BINDING_GROUP, "TlRenameStep", index, name);

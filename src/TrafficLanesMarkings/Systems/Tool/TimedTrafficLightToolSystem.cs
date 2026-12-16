@@ -21,10 +21,16 @@ namespace TrafficLanesMarkings.Systems.Tool
     /// Test runs it while the junction stays selected. Neither is saved: both end when the
     /// junction is deselected or the tool closes. Start makes it run for good.
     ///
+    /// While the program runs or is tested and <see cref="Follow"/> is on, the step being
+    /// edited is the step on show, and moves on with the program. Picking a step in the
+    /// panel, adding one or switching a light ends following; the panel's Follow button and
+    /// every start bring it back.
+    ///
     /// Group mode: a click on another junction with lights adds it to the selected
     /// junction's group instead of selecting it.
     ///
-    /// The reset key removes the selected junction's program. Right-click or Esc leaves
+    /// The reset key removes the selected junction's program, a timed one on its second
+    /// press, like the panel's Remove button. Right-click or Esc leaves
     /// group mode, then deselects, then closes the tool.
     /// </summary>
     public partial class TimedTrafficLightToolSystem : TLMToolSystemBase
@@ -42,6 +48,11 @@ namespace TrafficLanesMarkings.Systems.Tool
         public const string kMessageInGroup = "timedTrafficLights.inGroup";
         public const string kMessageCopied = "timedTrafficLights.copied";
         public const string kMessagePasteMismatch = "timedTrafficLights.pasteMismatch";
+        public const string kMessageLastStep = "timedTrafficLights.lastStep";
+
+        // How long the first press of Remove or of the reset key waits for the second: as long
+        // as the panel's other two-click buttons (CONFIRM_TIMEOUT_MS in hooks/useConfirm.ts).
+        private const float kRemoveConfirmSeconds = 3f;
 
         private const float kRefreshSeconds = 0.5f;
         private const float kRefreshCameraMove = 25f;
@@ -57,6 +68,10 @@ namespace TrafficLanesMarkings.Systems.Tool
         private ProxyAction _resetAction;
 
         private Entity _selected;
+        // The junction whose timed program waits for the second press of Remove or of the
+        // reset key, and until when.
+        private Entity _removeArmedNode;
+        private float _removeArmedUntil;
         private readonly List<SignalApproach> _approaches = new List<SignalApproach>();
         private readonly List<SignalItem> _items = new List<SignalItem>();
         private readonly List<float3> _positions = new List<float3>();
@@ -73,7 +88,14 @@ namespace TrafficLanesMarkings.Systems.Tool
         public Entity Selected => _selected;
         /// <summary>The step whose lights the map shows and clicks switch.</summary>
         public int EditStep { get; private set; }
+        /// <summary>While the program runs or is tested, <see cref="EditStep"/> is the step
+        /// on show. Not saved: on at every selection and every start.</summary>
+        public bool Follow { get; private set; } = true;
         public bool GroupMode { get; private set; }
+        /// <summary>The next press of Remove or of the reset key removes the selected
+        /// junction's timed program. Ends on its own.</summary>
+        public bool RemoveArmed
+            => _removeArmedNode != Entity.Null && _removeArmedNode == _selected && UnityEngine.Time.realtimeSinceStartup < _removeArmedUntil;
         public TrafficLightClipboard Clipboard { get; private set; }
         /// <summary>Goes up with every change the panel cannot see in the program data.</summary>
         public int Revision { get; private set; }
@@ -106,14 +128,22 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             if (_selected != Entity.Null) TrafficLightProgramUtils.Release(EntityManager, _selected);
             _selected = Entity.Null;
+            _removeArmedNode = Entity.Null;
             _approaches.Clear();
             _items.Clear();
             _positions.Clear();
             _hoveredItem = -1;
             EditStep = 0;
+            Follow = true;
             GroupMode = false;
             Revision++;
         }
+
+        /// <summary>The step a timeline shows: the one that is green, during a change-over
+        /// the one being left, and the one coming while the program is only taking the
+        /// junction over.</summary>
+        private static int ShownStep(in TrafficLightProgram timeline)
+            => timeline.step == TrafficLightProgram.kSnapshotStep ? timeline.nextStep : timeline.step;
 
         /// <summary>The selected junction's timed program, if it has one.</summary>
         public bool TryGetTimed(out TrafficLightProgram program)
@@ -140,6 +170,13 @@ namespace TrafficLanesMarkings.Systems.Tool
                 else if (TryGetTimed(out _))
                 {
                     int count = TrafficLightProgramUtils.StepCount(EntityManager, _selected);
+                    if (Follow)
+                    {
+                        // A running or tested program is followed: the step on show is the
+                        // one the panel marks and the map shows.
+                        var timeline = TrafficLightProgramUtils.Get(EntityManager, TrafficLightProgramUtils.LeaderOf(EntityManager, _selected));
+                        if ((timeline.flags & (TrafficLightProgramFlags.Running | TrafficLightProgramFlags.Test)) != 0) EditStep = ShownStep(timeline);
+                    }
                     EditStep = math.clamp(EditStep, 0, math.max(0, count - 1));
                     // A stopped program shows the step being edited.
                     TrafficLightProgramUtils.ShowStep(EntityManager, _selected, (byte)EditStep);
@@ -178,6 +215,8 @@ namespace TrafficLanesMarkings.Systems.Tool
             {
                 var item = _items[_hoveredItem];
                 TrafficLightProgramUtils.ToggleLight(EntityManager, _selected, (byte)EditStep, item.edge, item.movement);
+                // The step being changed stays the one edited, whatever the program moves on to.
+                Follow = false;
                 Changed();
                 return;
             }
@@ -209,10 +248,7 @@ namespace TrafficLanesMarkings.Systems.Tool
             _selected = _hoveredJunction;
             _hoveredJunction = Entity.Null;
             if (TryGetTimed(out _))
-            {
-                var timeline = TrafficLightProgramUtils.Get(EntityManager, TrafficLightProgramUtils.LeaderOf(EntityManager, _selected));
-                EditStep = timeline.step == TrafficLightProgram.kSnapshotStep ? timeline.nextStep : timeline.step;
-            }
+                EditStep = ShownStep(TrafficLightProgramUtils.Get(EntityManager, TrafficLightProgramUtils.LeaderOf(EntityManager, _selected)));
             Changed();
             log.Debug($"TimedTrafficLightToolSystem: selected node {_selected.Index}");
         }
@@ -261,6 +297,14 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             if (!TryGetTimed(out _)) return;
             EditStep = math.clamp(index, 0, math.max(0, TrafficLightProgramUtils.StepCount(EntityManager, _selected) - 1));
+            Follow = false;
+            Changed();
+        }
+
+        /// <summary>The panel's Follow button. Only counts while the program runs or is tested.</summary>
+        public void SetFollow(bool on)
+        {
+            Follow = on;
             Changed();
         }
 
@@ -269,14 +313,22 @@ namespace TrafficLanesMarkings.Systems.Tool
             if (!TryGetTimed(out _)) return;
             int after = scramble ? TrafficLightProgramUtils.StepCount(EntityManager, _selected) - 1 : EditStep;
             int index = TrafficLightProgramUtils.AddStep(EntityManager, _selected, after, scramble);
-            if (index >= 0) EditStep = index;
+            if (index >= 0)
+            {
+                // The new step is the one to edit, also while the program runs.
+                EditStep = index;
+                Follow = false;
+            }
             Changed();
         }
 
         public void RemoveStep(int index)
         {
             if (!TryGetTimed(out _)) return;
-            if (TrafficLightProgramUtils.RemoveStep(EntityManager, _selected, index) && EditStep >= index && EditStep > 0) EditStep--;
+            // The only refusal: a program keeps one step. Running or in a group, a step goes
+            // (at every junction of the group).
+            if (TrafficLightProgramUtils.StepCount(EntityManager, TrafficLightProgramUtils.LeaderOf(EntityManager, _selected)) <= 1) ShowMessage(kMessageLastStep);
+            else if (TrafficLightProgramUtils.RemoveStep(EntityManager, _selected, index) && EditStep >= index && EditStep > 0) EditStep--;
             Changed();
         }
 
@@ -310,6 +362,7 @@ namespace TrafficLanesMarkings.Systems.Tool
             if (!TryGetTimed(out _)) return;
             TrafficLightProgramUtils.SetRun(EntityManager, _selected, TrafficLightProgramFlags.Running, on);
             if (!on) TrafficLightProgramUtils.SetRun(EntityManager, _selected, TrafficLightProgramFlags.Test, false);
+            else Follow = true;
             Changed();
         }
 
@@ -317,6 +370,7 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             if (!TryGetTimed(out _)) return;
             TrafficLightProgramUtils.SetRun(EntityManager, _selected, TrafficLightProgramFlags.Test, on);
+            if (on) Follow = true;
             Changed();
         }
 
@@ -362,9 +416,21 @@ namespace TrafficLanesMarkings.Systems.Tool
             Changed();
         }
 
+        /// <summary>The panel's Remove button and the reset key. A timed program goes on the
+        /// second press within <see cref="kRemoveConfirmSeconds"/>, whichever of the two each
+        /// press is; the panel shows that it waits (<see cref="RemoveArmed"/>). A manual
+        /// setting goes at once.</summary>
         public void RemoveProgram()
         {
             if (_selected == Entity.Null) return;
+            if (TryGetTimed(out _) && !RemoveArmed)
+            {
+                _removeArmedNode = _selected;
+                _removeArmedUntil = UnityEngine.Time.realtimeSinceStartup + kRemoveConfirmSeconds;
+                Changed();
+                return;
+            }
+            _removeArmedNode = Entity.Null;
             TrafficLightProgramUtils.Remove(EntityManager, _selected);
             EditStep = 0;
             GroupMode = false;

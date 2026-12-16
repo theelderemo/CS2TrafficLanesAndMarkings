@@ -28,6 +28,7 @@ namespace TrafficLanesMarkings.Systems.UI
             CreateTrigger<int>("TlCreate", preset => _timedTool.CreateProgram((TrafficLightPreset)preset));
             CreateTrigger("TlConvert", () => _timedTool.ConvertManual());
             CreateTrigger<int>("TlSelectStep", index => _timedTool.SelectStep(index));
+            CreateTrigger<bool>("TlSetFollow", on => _timedTool.SetFollow(on));
             CreateTrigger<bool>("TlAddStep", scramble => _timedTool.AddStep(scramble));
             CreateTrigger<int>("TlRemoveStep", index => _timedTool.RemoveStep(index));
             CreateTrigger<int, int>("TlMoveStep", (index, direction) => _timedTool.MoveStep(index, direction));
@@ -74,6 +75,9 @@ namespace TrafficLanesMarkings.Systems.UI
                 h.Add(node);
                 h.Add(tool.Revision);
                 h.Add(tool.EditStep);
+                h.Add(tool.Follow);
+                // Ends on its own after a few seconds, which the next frame's hash picks up.
+                h.Add(tool.RemoveArmed);
                 h.Add(tool.GroupMode);
                 h.Add(tool.Clipboard != null);
                 if (TrafficLightProgramUtils.HasProgram(em, node))
@@ -124,6 +128,8 @@ namespace TrafficLanesMarkings.Systems.UI
             vm.inGroup = _groupScratch.Count > 1;
             vm.running = (timeline.flags & TrafficLightProgramFlags.Running) != 0;
             vm.test = (timeline.flags & TrafficLightProgramFlags.Test) != 0;
+            vm.follow = tool.Follow && (vm.running || vm.test);
+            vm.removeArmed = tool.RemoveArmed;
             vm.currentStep = timeline.step == TrafficLightProgram.kSnapshotStep ? -1 : timeline.step;
             vm.nextStep = timeline.nextStep;
             vm.phase = (int)timeline.phase;
