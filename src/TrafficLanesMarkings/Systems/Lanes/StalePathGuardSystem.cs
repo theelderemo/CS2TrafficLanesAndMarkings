@@ -27,7 +27,11 @@ namespace TrafficLanesMarkings.Systems.Lanes
     /// element no longer exists and marks it obsolete; the vehicle's own AI then asks for a new
     /// route, exactly as it does when a road is bulldozed under its route.
     ///
-    /// Mod.cs registers it with UpdateBefore&lt;StalePathGuardSystem, CarNavigationSystem&gt;.
+    /// When another mod runs its own copy of CarNavigationSystem, registered before the game's,
+    /// the order of this guard and that copy is mod load order. After the copy the guard still
+    /// does no harm, but the vehicles the copy handled in that step are not covered.
+    ///
+    /// Mod.cs registers it before CarNavigationSystem in GameSimulation and LoadSimulation.
     /// </summary>
     public partial class StalePathGuardSystem : GameSystemBase
     {

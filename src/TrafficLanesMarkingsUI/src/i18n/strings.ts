@@ -358,7 +358,7 @@ const enUS = {
   "hint.timedTrafficLights.summary":  "Markers: blue = stopped program, green = running, amber = manual",
   "hint.timedTrafficLights.click":    "Click a light to switch it in the step chosen in the window",
   "hint.timedTrafficLights.panel":    "Steps, times, start and test are in the window",
-  "hint.timedTrafficLights.reset":    "Delete removes the junction's program",
+  "hint.timedTrafficLights.reset":    "Delete, pressed twice, removes the junction's program",
   "hint.timedTrafficLights.group.click": "Click junctions with traffic lights to add them to this group",
   "hint.timedTrafficLights.group.back":  "Right-click or Esc ends adding",
   "message.trafficLightPrograms.noLights":      "This junction has no traffic lights. Add them with Toggle traffic lights first.",
@@ -466,7 +466,7 @@ const enUS = {
   "timedLights.remove":        "Remove",
   "timedLights.remove.tooltip": "Removes the program; the junction runs the game's own cycle again",
   "timedLights.remove.confirm": "Click again to remove the program",
-  "timedLights.remove.confirmLine": "Click Remove again to remove this junction's program.",
+  "timedLights.remove.confirmLine": "Press Delete or click Remove again to remove this junction's program.",
 
   // Adjust Roads (mods/adjust-roads-panel.tsx, hints and messages in mods/toolbar.tsx)
   "toolbar.tool.adjustRoads.tooltip": "Adjust roads (Ctrl+Shift+R)",
@@ -610,12 +610,12 @@ const enUS = {
   "clipboard.flip.tooltip":   "Turns the pasted markings end for end along the road. Works until you change the road by hand, so it never replaces anything you did.",
   "clipboard.flip.none":      "Flip works right after a paste, until you change the road by hand. Paste again to flip.",
   "clipboard.flip.only":      "Nothing to flip to: end for end, none of the pasted markings would fit this road.",
-  // {what} lists the kinds below that were pasted, e.g. "4 lines and fills, 2 moved dots".
+  // {what} lists the kinds below that were pasted, e.g. "lines and fills: 4, moved dots: 2".
   "clipboard.result":         "Pasted {what}; {skipped} skipped: no matching dots here.",
   "clipboard.result.road":    "Pasted {what}; {skipped} skipped: no match for them on this road.",
-  "clipboard.result.drawn":   "{n} lines and fills",
-  "clipboard.result.dots":    "{n} moved dots",
-  "clipboard.result.choices": "{n} of the game's lines",
+  "clipboard.result.drawn":   "lines and fills: {n}",
+  "clipboard.result.dots":    "moved dots: {n}",
+  "clipboard.result.choices": "the game's lines: {n}",
   "clipboard.result.switches": "Pasted the copied switches. The copy has no lines, fills or moved dots.",
   "clipboard.result.switches.road": "Pasted the vanilla markings switch. The copy has nothing else.",
   // Named presets: saved copies of a junction's markings, and of a road's (the .road keys)

@@ -226,8 +226,11 @@ namespace TrafficLanesMarkings
             // copy, or another mod's. So the guard runs with either lane system; it reads
             // only the vehicles' routes, nothing of CustomLaneSystem. It has to run right
             // before CarNavigationSystem, which only the two-type registration gives.
+            // LoadSimulation is covered too: the game runs CarNavigationSystem there during a
+            // new city's loading screen, on the routes its traffic spawner hands out.
             updateSystem.UpdateBefore<StalePathGuardSystem, CarNavigationSystem>(SystemUpdatePhase.GameSimulation);
-            log.Info("StalePathGuardSystem registered before CarNavigationSystem at GameSimulation");
+            updateSystem.UpdateBefore<StalePathGuardSystem, CarNavigationSystem>(SystemUpdatePhase.LoadSimulation);
+            log.Info("StalePathGuardSystem registered before CarNavigationSystem at GameSimulation and LoadSimulation");
             // Vehicles already on their way over a lane whose speed limit or vehicle
             // restriction changed are sent for a new route. Reads what the tools' utilities
             // queued (RouteReplan); idle otherwise.
