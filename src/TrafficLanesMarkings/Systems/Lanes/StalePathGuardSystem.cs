@@ -74,7 +74,7 @@ namespace TrafficLanesMarkings.Systems.Lanes
 
         protected override void OnUpdate()
         {
-            // Last step's job; long finished by now.
+            // Last step's job. Usually finished; when the game runs several steps in one frame this waits for it.
             _lastJob.Complete();
             if (_dropped.Value != _reported)
             {

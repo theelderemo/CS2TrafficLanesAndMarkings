@@ -1145,7 +1145,7 @@ const CLIPBOARD_BTN_STYLE = { flex: 1 };
 const CLIPBOARD_TEXT: Record<"junction" | "road", {
   copy: StringKey; copyNone: StringKey; paste: StringKey; wrongKind: StringKey;
   confirm: StringKey; turn: StringKey; turnNone: StringKey; turnOnly: StringKey;
-  result: StringKey; switches: StringKey;
+  result: StringKey; resultAll: StringKey; switches: StringKey;
 }> = {
   junction: {
     copy: "clipboard.copy.tooltip",
@@ -1157,6 +1157,7 @@ const CLIPBOARD_TEXT: Record<"junction" | "road", {
     turnNone: "clipboard.rotate.none",
     turnOnly: "clipboard.rotate.only",
     result: "clipboard.result",
+    resultAll: "clipboard.result.all",
     switches: "clipboard.result.switches",
   },
   road: {
@@ -1169,25 +1170,31 @@ const CLIPBOARD_TEXT: Record<"junction" | "road", {
     turnNone: "clipboard.flip.none",
     turnOnly: "clipboard.flip.only",
     result: "clipboard.result.road",
+    resultAll: "clipboard.result.all",
     switches: "clipboard.result.switches.road",
   },
 };
 
-// The line under the buttons after a paste: what was pasted, each kind only when there is
-// some of it, and how much of the copy had no place here. A copy that holds switches only
-// has nothing to count.
+// The line under the buttons after a paste or a preset, on a junction and on a road. No
+// count in it is ever 0: a kind is listed only when some of it was pasted, and the skipped
+// part of the sentence is there only when something of the copy had no place here.
+// Nothing pasted and nothing skipped: the copy holds switches only, and has nothing to count.
+// Nothing pasted and something skipped does not get here, so there is no text for it. C# never
+// pastes a copy that holds lines, fills or moved dots where none of them fits, nor a road's
+// copy of nothing but choices for the game's lines where the road has none of those lines
+// (MarkingClipboardUtils.TryBestRotation and TryNextRotation): the road or junction is left as
+// it is and a message says so. A copy of switches only has nothing that is counted as skipped
+// (MarkingClipboardUtils.Map).
 const pasteResultText = (t: ReturnType<typeof useT>, state: ToolStateVM, isRoad: boolean): string => {
   const text = CLIPBOARD_TEXT[isRoad ? "road" : "junction"];
   const parts: string[] = [];
   if (state.pasteApplied > 0) parts.push(t("clipboard.result.drawn", { n: state.pasteApplied }));
   if (state.pasteMovedDots > 0) parts.push(t("clipboard.result.dots", { n: state.pasteMovedDots }));
   if (state.pasteLineChoices > 0) parts.push(t("clipboard.result.choices", { n: state.pasteLineChoices }));
-  if (parts.length === 0) {
-    if (state.pasteSkipped === 0) return t(text.switches);
-    // Only a road's copy of nothing but choices for the game's lines gets here: none fit.
-    parts.push(t(isRoad ? "clipboard.result.choices" : "clipboard.result.drawn", { n: 0 }));
-  }
-  return t(text.result, { what: parts.join(", "), skipped: state.pasteSkipped });
+  if (parts.length === 0) return t(text.switches);
+  const what = parts.join(", ");
+  if (state.pasteSkipped === 0) return t(text.resultAll, { what });
+  return t(text.result, { what, skipped: state.pasteSkipped });
 };
 
 const ClipboardSection = ({ state, isRoad = false }: { state: ToolStateVM; isRoad?: boolean }) => {

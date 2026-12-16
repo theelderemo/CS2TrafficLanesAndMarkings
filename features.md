@@ -188,6 +188,7 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
   - The paste lands the way round that fits the most lines and fills. The rotate buttons (Flip on a road) turn it to the next way round that fits, until you change the junction or road by hand.
   - A junction or road that already has markings asks for a second press before they are replaced. One that none of the copy fits is left as it is.
   - On a road of a different length, markings keep their distance from the nearer end of the road; on a shorter road the middle of the copy is left out. When both ways round fit equally, the copy keeps the direction it had on the map.
+  - A road's copy that only changes how the game's lines are drawn lands the way round that matches the most of the road's lines. If none match, either way round, nothing is pasted and the road keeps its markings.
   - A junction's copy goes on junctions, a road's copy on roads. The copy is kept until you close the game; both keys can be changed in the options.
 - Presets
   - Type a name and press Save as preset: the selected junction's or road's markings are kept under that name. The panel lists junction presets for a junction and road presets for a road.

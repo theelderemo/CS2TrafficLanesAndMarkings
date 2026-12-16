@@ -830,7 +830,10 @@ namespace TrafficLanesMarkings.Utilities
         /// depends on the rotation, from the counts of the dry run: a line, a fill or a moved
         /// dot; for a copy of switches only, a road's crosswalk paint switch or a choice for
         /// one of the game's lines. (The "hide the game's markings" switch is the same at
-        /// every rotation.)</summary>
+        /// every rotation.) So a road's copy of choices for the game's lines with nothing
+        /// drawn writes only the way round at which one of them has its line on the road:
+        /// <see cref="TryBestRotation"/> pastes it at no other, and
+        /// <see cref="TryNextRotation"/> flips it to no other.</summary>
         private static bool Writes(MarkingClipboard clipboard, int pasted, int movedDots, int roadSwitches)
             => clipboard.HasDrawings ? pasted + movedDots > 0 : roadSwitches > 0;
 
@@ -841,7 +844,14 @@ namespace TrafficLanesMarkings.Utilities
         /// only goes on at rotation 0: the paste sets the switches and draws nothing.
         /// On a road, where a junction takes the smaller rotation or rotation 0, the way round
         /// is taken that keeps the copy's compass direction (<see cref="CompassRotation"/>):
-        /// when both ways paste as many lines and fills, and for a copy without any.</summary>
+        /// when both ways paste as many lines and fills, and for a copy of the "hide the
+        /// game's markings" switch alone.
+        /// A road's copy without a line, fill or moved dot that holds choices for the game's
+        /// lines is judged by those choices, as another copy by its lines and fills: it goes
+        /// on the way round that sets the most of them, the compass direction when both ways
+        /// set as many. False when neither way sets one, and the road should then be left as
+        /// it is: a paste would clear what is drawn on it and remove its own choices for
+        /// nothing of the copy.</summary>
         public static bool TryBestRotation(EntityManager em, Entity node, MarkingClipboard clipboard, out int rotation)
         {
             rotation = 0;
@@ -849,16 +859,21 @@ namespace TrafficLanesMarkings.Utilities
             // The rotation tried first, which is kept when a later one pastes as many.
             int first = clipboard.isRoad ? CompassRotation(em, node, clipboard) : 0;
             rotation = first;
-            if (!clipboard.HasDrawings) return true;
+            bool drawings = clipboard.HasDrawings;
+            // A copy of switches only goes on as it is. Not a road's copy of choices for the
+            // game's lines: at least one of them has to have its line here.
+            if (!drawings && !(clipboard.isRoad && clipboard.edgeLines.Count > 0)) return true;
             var target = ReadTarget(em, node);
             int best = -1;
             int count = target.Rotations;
             for (int i = 0; i < count; i++)
             {
                 int r = Rotated(first, i, count);
-                Preview(clipboard, target, r, out int pasted, out _, out int movedDots, out _);
-                if (pasted + movedDots == 0 || pasted <= best) continue;
-                best = pasted;
+                Preview(clipboard, target, r, out int pasted, out _, out int movedDots, out int roadSwitches);
+                // What the rotations are compared by: lines and fills, or the choices set.
+                int fits = drawings ? pasted : roadSwitches;
+                if (!Writes(clipboard, pasted, movedDots, roadSwitches) || fits <= best) continue;
+                best = fits;
                 rotation = r;
             }
             return best >= 0;
