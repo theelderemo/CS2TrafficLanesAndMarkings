@@ -160,7 +160,7 @@ These mods either inspired, or helped shape TLM:
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="1.1.0" />
+	<ModVersion Value="1.1.1" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times.
@@ -177,19 +177,13 @@ These mods either inspired, or helped shape TLM:
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-# 1.1.0
+# 1.1.1
 
-Marking editor:
-
-- Copy and paste for a junction's or a road's markings (Ctrl+C, Ctrl+V), with rotate and flip.
-- Presets: save a junction's or a road's markings under a name and use them in any city.
-- Templates: save a line's or a fill's settings under a name.
-- Export and import of a city's markings, in City settings, Maintenance.
-
-Fixes:
-
-- Reset all markings now also resets road markings, moved dots and crosswalk paint switches.
-- Importing a traffic rules file with a damaged version line no longer fails with an error.
+- Timed Traffic Lights: the window follows the running step; a Follow button goes back to it after you pick a step to edit.
+- Removing a step or a program now says "click again" in the window, and Delete asks for a second press too.
+- Removing the step that is on changes over through amber and all red.
+- Tooltips update while the pointer rests on a button.
+- Clearer message when running next to Traffic or Traffic Lights Enhancement: it now lists what still works.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/theelderemo/CS2TrafficLanesAndMarkings" />
