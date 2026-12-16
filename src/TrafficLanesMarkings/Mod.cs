@@ -220,11 +220,14 @@ namespace TrafficLanesMarkings
                 // Turn on red: registered after every game system of the phase, so it runs
                 // after TrafficLightSystem.
                 updateSystem.UpdateAt<TurnOnRedSystem>(SystemUpdatePhase.GameSimulation);
-                // Works round a missing check in the game's CarNavigationSystem that lane
-                // rebuilds can trip. It has to run right before that system, which only the
-                // two-type registration gives.
-                updateSystem.UpdateBefore<StalePathGuardSystem, CarNavigationSystem>(SystemUpdatePhase.GameSimulation);
             }
+            // Works round a missing check in the game's own CarNavigationSystem. The bug is
+            // in the base game and any lane rebuild can trip it: the game's LaneSystem, TLM's
+            // copy, or another mod's. So the guard runs with either lane system; it reads
+            // only the vehicles' routes, nothing of CustomLaneSystem. It has to run right
+            // before CarNavigationSystem, which only the two-type registration gives.
+            updateSystem.UpdateBefore<StalePathGuardSystem, CarNavigationSystem>(SystemUpdatePhase.GameSimulation);
+            log.Info("StalePathGuardSystem registered before CarNavigationSystem at GameSimulation");
             // Vehicles already on their way over a lane whose speed limit or vehicle
             // restriction changed are sent for a new route. Reads what the tools' utilities
             // queued (RouteReplan); idle otherwise.
