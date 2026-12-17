@@ -20,7 +20,7 @@ Burn your other traffic mods. You only need this one. (see roadmap at the bottom
 
 > **Bonus fix included.** While building TLM I ran into the crash where you immediately crash to desktop with no error message or logs. The bug lives in the base vanilla game itself and can hit any city, with or without mods. It is most likely the reason that for the last three or so years we have had random crashes, losing hours of unsaved cities. TLM puts a safety net around it. You get that fix just by having the mod installed.
 
-Click the TLM button in the top left row of the game to open the tool box. Every tool has its own button, its own hotkey, and a hints.
+Click the TLM button in the top left row of the game, or press Ctrl+Shift+B, to open the tool box. Every tool has its own button, its own hotkey, and a hints.
 
 **Junctions:**
 - **Toggle Traffic Lights on or off.** 
@@ -121,7 +121,7 @@ A City settings window, saved with each city:
 
 This is a quick rundown of whats coming, roughly in the order it will be worked on. For the full list, see [features](https://github.com/theelderemo/CS2TrafficLanesAndMarkings/blob/main/features.md).
 
-1. **Interface**: a short guide the first time you open each tool, an icon size setting for the map icons, a hotkey for the tool box, tooltips and hints that show your own key bindings, locking the tool box, interface scale, window transparency, and a persistent overlay switch for every tool.
+1. **Interface**: a short guide the first time you open each tool, an icon size setting for the map icons, tooltips and hints that show your own key bindings, locking the tool box, interface scale, window transparency, and a persistent overlay switch for every tool.
 2. **Crosswalk styles**: zebra, double zebra, ladder, parallel lines, solid and chess board.
 3. **Highway driving**: less lane swapping on highways, vehicles moving over for their exit a few junctions early, and highway lane rules.
 4. **Middle turn lanes**: a centre lane shared by both directions for turning.

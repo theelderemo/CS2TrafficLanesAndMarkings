@@ -12,10 +12,13 @@ export interface ToolButtonVM {
 }
 
 // One entry per TLM tool the player can use now, in toolbar order: a tool whose feature is
-// switched off for the city is not listed. C# pushes a new object only when the list or the
-// active tool changes.
+// switched off for the city is not listed, and the press count of the tool box key. C# pushes
+// a new object only when the list, the active tool or the count changes.
 export interface ToolbarVM {
   tools: ToolButtonVM[];
+  // Presses of the tool box key so far, plus one: C# starts at 1, so 0 is only ever the
+  // placeholder below, before the first value has arrived.
+  toolboxTick: number;
 }
 
 // Saved rectangle of the tool box in UI pixels. x = -1: never moved, use the default spot.
@@ -57,7 +60,7 @@ export const MANUAL_TRAFFIC_LIGHTS_TOOL_KEY = "manualTrafficLights";
 export const TIMED_TRAFFIC_LIGHTS_TOOL_KEY = "timedTrafficLights";
 export const ADJUST_ROADS_TOOL_KEY = "adjustRoads";
 
-const EMPTY: ToolbarVM = { tools: [] };
+const EMPTY: ToolbarVM = { tools: [], toolboxTick: 0 };
 const DEFAULT_LAYOUT: ToolboxLayoutVM = { x: -1, y: -1, w: 0, h: 0 };
 const NO_HINT: ToolHintVM = { tool: "", hint: "", message: "" };
 export const DEFAULT_UI_OPTIONS: UiOptionsVM = { hintsVisible: true, overlayOpacity: 1 };

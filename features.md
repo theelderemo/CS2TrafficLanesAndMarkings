@@ -8,7 +8,7 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
 
 - One button in the game's top-left row opens the tool box: a floating window with a button per tool. Drag it by the title bar, resize it by the corner; its place and size are remembered.
 - Hints panel under the tool buttons: what the mouse and keys do in the active tool's current step, plus a short message when a click is refused. The `?` in the title bar hides it.
-- A rebindable hotkey per tool, and an "activate" button per tool in the options page for when another mod takes the key.
+- A rebindable hotkey per tool, and an "activate" button per tool in the options page for when another mod takes the key. `Ctrl+Shift+B` opens and closes the tool box itself, like the button; that key can be changed in the options too.
 - Hover and selection rings on junctions; icons on the map that shrink with distance and disappear far from the camera.
 - Overlay opacity setting for the map icons.
 - Persistent overlays (options, off by default): keep a tool's changes visible whenever the tool box is open. Available for Junction Restrictions, Lane Connectors, Priority Signs, Speed Limits, Parking Restrictions, Vehicle Restrictions, and manual and timed traffic lights.
@@ -236,7 +236,7 @@ Roughly in the order it will be worked on. The aim is one mod for what took a ha
 1. **First-run help and interface** (Traffic Manager: President Edition)
    - A short guide the first time you open each tool, with an off switch.
    - An icon size setting for the map icons.
-   - A hotkey for the tool box, and tooltips and hints that show your own key bindings.
+   - Tooltips and hints that show your own key bindings.
    - Lock the tool box position; interface scale; window transparency.
    - A persistent-overlay switch for every tool.
 2. **Crosswalk styles** (Intersection Marking Tool)

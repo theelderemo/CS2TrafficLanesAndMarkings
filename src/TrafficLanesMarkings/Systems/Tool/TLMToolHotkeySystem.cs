@@ -13,6 +13,10 @@ namespace TrafficLanesMarkings.Systems.Tool
     /// carries out the toggles requested by the toolbar and the settings page. A tool whose
     /// feature is switched off for the city (CityFeatures) does not react to either, and is
     /// closed if it was open when the switch was flipped.
+    ///
+    /// It also polls the tool box key (<see cref="TLMSetting.ToggleToolbox"/>) and counts its
+    /// presses in <see cref="ToolboxToggleTick"/>; the UI opens or closes the box when the
+    /// count changes.
     /// </summary>
     public partial class TLMToolHotkeySystem : GameSystemBase
     {
@@ -29,6 +33,14 @@ namespace TrafficLanesMarkings.Systems.Tool
         private readonly List<ToggleHotkey> _hotkeys = new List<ToggleHotkey>();
         private int _resolvedToolCount = -1;
         private readonly List<string> _pendingToggles = new List<string>();
+
+        // The tool box key. Its presses are only counted: whether the box is open is React
+        // state (toolbar.tsx), which flips when the count changes. Starts at 1 so React can
+        // tell the first value it receives from its 0 placeholder (see ToolbarVM.toolboxTick).
+        private ProxyAction _toolboxAction;
+
+        /// <summary>How often the tool box key has been pressed, plus one.</summary>
+        public int ToolboxToggleTick { get; private set; } = 1;
 
         /// <summary>Asks for the tool with this <see cref="TLMToolSystemBase.ToolKey"/> to be
         /// toggled. The toggle happens on this system's next update: UI triggers and settings
@@ -50,6 +62,8 @@ namespace TrafficLanesMarkings.Systems.Tool
         {
             var tools = TLMToolSystemBase.Tools;
             if (tools.Count != _resolvedToolCount) ResolveHotkeys(tools);
+
+            if (_toolboxAction != null && _toolboxAction.WasPerformedThisFrame()) ToolboxToggleTick++;
 
             for (int i = 0; i < tools.Count; i++)
             {
@@ -107,6 +121,8 @@ namespace TrafficLanesMarkings.Systems.Tool
                 log.Warn("TLMToolHotkeySystem: settings not initialised, tool hotkeys will not work");
                 return;
             }
+            _toolboxAction = Mod.Settings.GetAction(TLMSetting.ToggleToolbox);
+            if (_toolboxAction == null) log.Warn($"TLMToolHotkeySystem: GetAction('{TLMSetting.ToggleToolbox}') returned null, the tool box has no hotkey");
             for (int i = 0; i < tools.Count; i++)
             {
                 string actionName = tools[i].ToggleActionName;
@@ -125,6 +141,7 @@ namespace TrafficLanesMarkings.Systems.Tool
 
         private void SetHotkeysEnabled(bool enabled)
         {
+            if (_toolboxAction != null) _toolboxAction.shouldBeEnabled = enabled;
             for (int i = 0; i < _hotkeys.Count; i++)
                 _hotkeys[i].action.shouldBeEnabled = enabled;
         }

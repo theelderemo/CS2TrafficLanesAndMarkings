@@ -223,6 +223,10 @@ namespace TrafficLanesMarkings.Localization
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.SegmentHitClusterM)),
                     "A shallow crossing is reported as several near-identical intersection points; points within this radius collapse into a single split. Lower = more of those near-duplicates survive as separate splits. Default: 1.5 m. Applies to a junction the next time its lines are edited, and everywhere after reloading the save." },
 
+                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.ToggleToolboxBinding)), "Tool box" },
+                { _setting.GetOptionDescLocaleID(nameof(TLMSetting.ToggleToolboxBinding)),
+                    "Opens and closes the tool box, like the button in the top-left row." },
+
                 { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.ActivateMarkingTool)), "Activate marking tool" },
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.ActivateMarkingTool)),
                     "Toggles the per-node marking customisation tool. Same as the keyboard shortcut below, but always works (button cannot be intercepted by other mods)." },

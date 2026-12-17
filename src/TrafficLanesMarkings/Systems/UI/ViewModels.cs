@@ -5,10 +5,14 @@ namespace TrafficLanesMarkings.Systems.UI
     // Binding payloads. GenericUIWriter serializes field names verbatim, so they are camelCase
     // and must match the interfaces in useToolbar.ts, useToolState.ts and usePinnedStyles.ts.
 
-    /// <summary>The TLM tools, in toolbar order.</summary>
+    /// <summary>The TLM tools, in toolbar order, and the tool box key's press count.</summary>
     public class ToolbarVM
     {
         public ToolButtonVM[] tools = Array.Empty<ToolButtonVM>();
+        // Presses of the tool box key so far, plus one (TLMToolHotkeySystem.ToolboxToggleTick);
+        // React opens or closes the box when it changes. Never 0 once C# has pushed: 0 is
+        // React's placeholder before the first value arrives.
+        public int toolboxTick;
     }
 
     public class ToolButtonVM

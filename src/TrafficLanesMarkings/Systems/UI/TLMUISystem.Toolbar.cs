@@ -9,14 +9,18 @@ namespace TrafficLanesMarkings.Systems.UI
     // top-left row, and that button opens the tool box: a floating window with one button per
     // tool. Where the player dragged the box and how they sized it is kept in the settings.
     // A tool whose feature is switched off for the city (CityFeatures) is left out of the list.
+    // The binding also carries the press count of the tool box key (TLMToolHotkeySystem), so
+    // the key opens and closes the box like the main button does.
     public partial class TLMUISystem
     {
         private ValueBindingHelper<ToolbarVM> _toolbar;
         private ValueBindingHelper<ToolboxLayoutVM> _toolboxLayout;
         private ulong _lastToolbarHash;
+        private TLMToolHotkeySystem _hotkeySystem;
 
         private void CreateToolbarBindings()
         {
+            _hotkeySystem = World.GetOrCreateSystemManaged<TLMToolHotkeySystem>();
             _toolbar = CreateBinding("GetToolbar", new ToolbarVM());
             _toolboxLayout = CreateBinding("GetToolboxLayout", ParseToolboxLayout(Mod.Settings?.ToolboxLayout));
             // Tool box buttons and the marking panel's close button: toggles the tool with
@@ -69,13 +73,14 @@ namespace TrafficLanesMarkings.Systems.UI
             return vm;
         }
 
-        /// <summary>Pushes a new <see cref="ToolbarVM"/> only when the tool list or the active
-        /// tool changed.</summary>
+        /// <summary>Pushes a new <see cref="ToolbarVM"/> only when the tool list, the active
+        /// tool or the tool box key's press count changed.</summary>
         private void RefreshToolbar()
         {
             var tools = TLMToolSystemBase.Tools;
             var h = Fnv1a.Create();
             h.Add(tools.Count);
+            h.Add(_hotkeySystem.ToolboxToggleTick);
             int shown = 0;
             for (int i = 0; i < tools.Count; i++)
             {
@@ -87,7 +92,7 @@ namespace TrafficLanesMarkings.Systems.UI
             if (h.Value == _lastToolbarHash) return;
             _lastToolbarHash = h.Value;
 
-            var vm = new ToolbarVM { tools = new ToolButtonVM[shown] };
+            var vm = new ToolbarVM { tools = new ToolButtonVM[shown], toolboxTick = _hotkeySystem.ToolboxToggleTick };
             int next = 0;
             for (int i = 0; i < tools.Count; i++)
             {

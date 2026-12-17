@@ -569,17 +569,28 @@ class ToolbarPartBoundary extends Component<{ name: string; children: ReactNode 
 
 // TLM's entry in the game's top-left button row: a single button that opens and closes the
 // tool box. The tools themselves live in the box, not in the row, so the row stays short
-// next to other mods' buttons.
+// next to other mods' buttons. The tool box key (rebindable in the mod options) does the
+// same as a click on the button.
 //
 // Built on the vanilla FloatingButton, the component the game uses for tool toggles. The
 // tooltip wraps the button: FloatingButton ignores its own tooltipLabel prop here.
 export const Toolbar = () => {
-  const { tools } = useToolbar();
+  const { tools, toolboxTick } = useToolbar();
   const city = useCityWindow();
   const t = useT();
   const [open, setOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
   const anyToolActive = tools.some((tool) => tool.active);
+
+  // The tool box key. C# counts its presses (toolboxTick, from 1 up) and the box flips when
+  // the count rises, adjusted while rendering like the panel's seen values. The first count
+  // seen is where C# stands, not a press, so it is only recorded; the same goes for the first
+  // real count after the binding's 0 placeholder, so a rebuilt UI does not flip the box.
+  const [seenToolboxTick, setSeenToolboxTick] = useState<number | null>(null);
+  if (toolboxTick !== seenToolboxTick) {
+    setSeenToolboxTick(toolboxTick);
+    if (seenToolboxTick !== null && seenToolboxTick !== 0 && toolboxTick > seenToolboxTick) setOpen(!open);
+  }
 
   // C# draws persistent overlays only while the tool box is open.
   useEffect(() => {

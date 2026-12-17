@@ -22,6 +22,7 @@ namespace TrafficLanesMarkings
     [FileLocation(nameof(TrafficLanesMarkings))]
     [SettingsUIGroupOrder(kEdgeGroup, kParkingGroup, kAutoMarkingsGroup, kSegmentGroup, kSegmentDevGroup, kInterfaceGroup, kOverlayGroup, kMaintenanceGroup, kKeybindGroup)]
     [SettingsUIShowGroupName(kEdgeGroup, kParkingGroup, kAutoMarkingsGroup, kSegmentGroup, kSegmentDevGroup, kInterfaceGroup, kOverlayGroup, kMaintenanceGroup, kKeybindGroup)]
+    [SettingsUIKeyboardAction(ToggleToolbox, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToggleMarkingTool, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToggleTrafficLightTool, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
     [SettingsUIKeyboardAction(ToggleJunctionRestrictionTool, Usages.kDefaultUsage, Usages.kEditorUsage, Usages.kToolUsage)]
@@ -65,6 +66,9 @@ namespace TrafficLanesMarkings
 
         // Action names. Each must match its SettingsUIKeyboardAction attribute on this class and
         // its binding property below.
+        // Opens and closes the tool box, like the TLM button in the top-left row. Polled by
+        // TLMToolHotkeySystem, which counts the presses for the UI.
+        public const string ToggleToolbox = "ToggleToolbox";
         public const string ToggleMarkingTool = "ToggleMarkingTool";
         public const string ToggleTrafficLightTool = "ToggleTrafficLightTool";
         public const string ToggleJunctionRestrictionTool = "ToggleJunctionRestrictionTool";
@@ -276,6 +280,11 @@ namespace TrafficLanesMarkings
                 TrafficLightMaintenanceSystem.RequestRemoveAll();
             }
         }
+
+        // The tool box itself, first in the group.
+        [SettingsUISection(kSection, kKeybindGroup)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.B, ToggleToolbox, ctrl: true, shift: true)]
+        public ProxyBinding ToggleToolboxBinding { get; set; }
 
         // Tools: the settings button always works, the keybind may be taken by another mod.
 
