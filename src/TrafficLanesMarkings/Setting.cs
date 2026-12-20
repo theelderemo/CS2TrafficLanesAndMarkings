@@ -235,6 +235,13 @@ namespace TrafficLanesMarkings
         [SettingsUISection(kSection, kInterfaceGroup)]
         public int OverlayOpacity { get; set; } = 90;
 
+        // Size of the icons the tools draw over the map, in percent of the built-in size.
+        // Applied once, in WorldIconMetrics.Scale, so the drawn size and the clickable
+        // area always agree.
+        [SettingsUISlider(min = 50, max = 150, step = 10, unit = Unit.kPercentage)]
+        [SettingsUISection(kSection, kInterfaceGroup)]
+        public int IconSize { get; set; } = 100;
+
         // Speed Limits shows and picks speeds in mph instead of km/h. Display only: limits
         // are stored in metres per second.
         [SettingsUISection(kSection, kInterfaceGroup)]
@@ -280,11 +287,6 @@ namespace TrafficLanesMarkings
                 TrafficLightMaintenanceSystem.RequestRemoveAll();
             }
         }
-
-        // The tool box itself, first in the group.
-        [SettingsUISection(kSection, kKeybindGroup)]
-        [SettingsUIKeyboardBinding(BindingKeyboard.B, ToggleToolbox, ctrl: true, shift: true)]
-        public ProxyBinding ToggleToolboxBinding { get; set; }
 
         // Tools: the settings button always works, the keybind may be taken by another mod.
 
@@ -419,6 +421,11 @@ namespace TrafficLanesMarkings
                 TLMToolHotkeySystem.RequestToggle(AdjustRoadsToolSystem.kToolKey);
             }
         }
+
+        // The tool box itself, first in the group.
+        [SettingsUISection(kSection, kKeybindGroup)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.B, ToggleToolbox, ctrl: true, shift: true)]
+        public ProxyBinding ToggleToolboxBinding { get; set; }
 
         [SettingsUISection(kSection, kKeybindGroup)]
         [SettingsUIKeyboardBinding(BindingKeyboard.M, ToggleMarkingTool, ctrl: true)]
@@ -604,6 +611,7 @@ namespace TrafficLanesMarkings
             AdjustRoadsLayout = "";
             HintsVisible = true;
             OverlayOpacity = 90;
+            IconSize = 100;
             PersistentJunctionRestrictions = false;
             PersistentLaneConnectors = false;
             PersistentPrioritySigns = false;

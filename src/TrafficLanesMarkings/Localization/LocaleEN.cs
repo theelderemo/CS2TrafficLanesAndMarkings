@@ -169,6 +169,10 @@ namespace TrafficLanesMarkings.Localization
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.OverlayOpacity)),
                     "How solid the icons are that the tools draw over the map, such as the traffic light icons on junctions. Lower values let more of the city show through. Applies at once." },
 
+                { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.IconSize)), "Icon size" },
+                { _setting.GetOptionDescLocaleID(nameof(TLMSetting.IconSize)),
+                    "Size of the icons the tools draw over the map. Bigger icons are easier to click; smaller ones cover less of the road." },
+
                 { _setting.GetOptionLabelLocaleID(nameof(TLMSetting.RemoveAllTrafficLights)), "Remove all traffic lights" },
                 { _setting.GetOptionDescLocaleID(nameof(TLMSetting.RemoveAllTrafficLights)),
                     "Switches off the traffic lights at every junction of the loaded city. Level crossings keep their signals, because the game requires them. New junctions on large roads still get lights when they are built, unless the city's policy \"Automatically add traffic lights\" (City settings, Policies) is switched off; use the Toggle Traffic Lights tool to change individual junctions. Only available with a city loaded." },

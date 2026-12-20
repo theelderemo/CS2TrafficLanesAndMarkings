@@ -141,10 +141,17 @@ namespace TrafficLanesMarkings.Systems.Tool
         /// the UI's hooks/worldIcons.ts.</summary>
         public const float kSizeRem = 34f;
 
+        /// <summary>The player's "Icon size" option (TLMSetting.IconSize) as a factor: 1 at
+        /// 100 percent. Read each call, so a change on the options page applies at once.</summary>
+        public static float SizeFactor
+            => Mod.Settings == null ? 1f : math.clamp(Mod.Settings.IconSize / 100f, 0.5f, 1.5f);
+
         /// <summary>Icon scale by camera distance (the z of WorldToScreenPoint): full size up
-        /// close, shrinking as the camera pulls away so a wide view is not buried in icons.</summary>
+        /// close, shrinking as the camera pulls away so a wide view is not buried in icons;
+        /// then the player's size factor. Every icon the mod draws over the map, and every
+        /// cursor test against one, goes through here, so the two always agree.</summary>
         public static float Scale(float screenZ)
-            => math.clamp(math.sqrt(150f / math.max(screenZ, 1f)), 0.4f, 1f);
+            => math.clamp(math.sqrt(150f / math.max(screenZ, 1f)), 0.4f, 1f) * SizeFactor;
 
         /// <summary>Radius in screen pixels within which the cursor counts as being on an icon
         /// drawn at this scale. One UI unit is one pixel at 1080p and grows with the screen
