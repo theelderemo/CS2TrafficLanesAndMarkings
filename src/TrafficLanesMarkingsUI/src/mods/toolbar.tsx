@@ -11,6 +11,7 @@ import {
   cmdSetToolboxLayout,
   cmdSetToolboxOpen,
   cmdSetHintsVisible,
+  cmdSetToolboxLocked,
   MARKINGS_TOOL_KEY,
   TRAFFIC_LIGHTS_TOOL_KEY,
   JUNCTION_RESTRICTIONS_TOOL_KEY,
@@ -27,7 +28,8 @@ import {
   ToolboxLayoutVM,
 } from "../hooks/useToolbar";
 import { TooltipProvider, Tooltip } from "../components/Tooltip";
-import { Cross } from "../components/icons";
+import { Cross, Lock, Unlock } from "../components/icons";
+import { tokens as T } from "../styles/tokens";
 import { useT } from "../i18n";
 import type { StringKey } from "../i18n";
 import { CloseBtn } from "./panel.styles";
@@ -394,9 +396,10 @@ type Gesture = {
 };
 
 // The floating window with one button per tool and, below them, the hints panel for the
-// active tool. Dragged by its title bar, resized by the grip in the bottom-right corner. Mouse handling follows the game's own draggable panel:
-// mousedown on the handle, then mousemove / mouseup on the document while the button is
-// held.
+// active tool. Dragged by its title bar, resized by the grip in the bottom-right corner,
+// unless the lock button in the title bar is on: then both do nothing and the grip is not
+// shown. Mouse handling follows the game's own draggable panel: mousedown on the handle,
+// then mousemove / mouseup on the document while the button is held.
 //
 // After the tools comes the button of the city window, when a city is loaded: it opens a
 // window, not a tool, so it is lit while that window is open.
@@ -412,7 +415,7 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
   const t = useT();
   const saved = useToolboxLayout();
   const hint = useToolHint();
-  const { hintsVisible } = useUiOptions();
+  const { hintsVisible, toolboxLocked } = useUiOptions();
   const hintLines = hint.tool ? HINTS[hint.hint] ?? [] : IDLE_HINTS;
   const hintTitle = hint.tool && TOOLS[hint.tool] ? t(TOOLS[hint.tool].name) : null;
   const message = hint.message ? MESSAGES[hint.message] : undefined;
@@ -426,7 +429,7 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
 
   const startGesture = (kind: Gesture["kind"]) => (e: ReactMouseEvent<HTMLDivElement>) => {
     const el = boxRef.current;
-    if (!el) return;
+    if (!el || toolboxLocked) return;
     const r = el.getBoundingClientRect();
     e.preventDefault();
     e.stopPropagation();
@@ -449,6 +452,9 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
     if (!gesture) return;
     // Last rectangle this gesture produced; null until the mouse actually moves.
     let last: ToolboxLayoutVM | null = null;
+    // Set by mouseup. The cleanup saves for a gesture that was cut short another way (the
+    // box locked, or unmounted, mid-drag), so the box stays where it was left.
+    let finished = false;
 
     const onMove = (e: MouseEvent) => {
       e.preventDefault();
@@ -473,6 +479,7 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
 
     const onUp = (e: MouseEvent) => {
       e.preventDefault();
+      finished = true;
       setGesture(null);
       // A click on the title bar without movement changes nothing and is not saved.
       if (last) cmdSetToolboxLayout(last);
@@ -483,8 +490,15 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
     return () => {
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
+      if (!finished && last) cmdSetToolboxLayout(last);
     };
   }, [gesture]);
+
+  // Locking the box ends a drag or resize that is under way: the listeners above go with
+  // the gesture, so nothing stays stuck to the pointer.
+  useEffect(() => {
+    if (toolboxLocked) setGesture(null);
+  }, [toolboxLocked]);
 
   // No inline position until the box has been placed: the styled default applies. A saved
   // position is clamped again, in case the resolution or UI scale changed since.
@@ -509,6 +523,18 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
               onClick={() => cmdSetHintsVisible(!hintsVisible)}
             >
               ?
+            </HintsToggle>
+          </Tooltip>
+          <Tooltip content={t(toolboxLocked ? "toolbox.unlock.tooltip" : "toolbox.lock.tooltip")}>
+            {/* Its own mousedown must not start a drag of the box. */}
+            <HintsToggle
+              $active={toolboxLocked}
+              onMouseDown={(e: ReactMouseEvent<HTMLButtonElement>) => e.stopPropagation()}
+              onClick={() => cmdSetToolboxLocked(!toolboxLocked)}
+            >
+              {/* Lit when locked, dim when not, like the "?" button; the icon's default
+                  colour is the panel's near-white, a var() does not resolve inside SVG. */}
+              {toolboxLocked ? <Lock size={12} /> : <Unlock size={12} color={T.colorTextDim} />}
             </HintsToggle>
           </Tooltip>
           <Tooltip content={t("toolbox.close.tooltip")}>
@@ -549,7 +575,7 @@ const ToolBox = ({ tools, onClose, cityAvailable, cityOpen, onToggleCity }: Tool
             {message && <HintMessage>{t(message)}</HintMessage>}
           </Hints>
         )}
-        <ResizeGrip onMouseDown={startGesture("resize")} />
+        {!toolboxLocked && <ResizeGrip onMouseDown={startGesture("resize")} />}
       </Box>
     </TooltipProvider>,
     document.body,

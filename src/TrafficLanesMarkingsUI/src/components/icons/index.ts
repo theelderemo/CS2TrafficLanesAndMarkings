@@ -8,3 +8,4 @@ export { Trash } from "./Trash";
 export { Cycle } from "./Cycle";
 export { Plus } from "./Plus";
 export { Road } from "./Road";
+export { Lock, Unlock } from "./Lock";

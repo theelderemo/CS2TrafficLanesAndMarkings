@@ -50,7 +50,8 @@ namespace TrafficLanesMarkings.Components
 
     /// <summary>
     /// Marking settings of one road where it enters a junction, in a buffer on the junction's
-    /// node, one entry per road that has any. Read by CustomSecondaryLaneSystem.
+    /// node, one entry per road that has any. Read by CustomSecondaryLaneSystem and
+    /// CrosswalkPaintSystem.
     /// </summary>
     [InternalBufferCapacity(0)]
     public struct MarkingApproach : IBufferElementData, ISerializable

@@ -40,6 +40,7 @@ namespace TrafficLanesMarkings.Systems.UI
             _uiOptions = CreateBinding("GetUiOptions", BuildUiOptions());
             CreateTrigger<bool>("SetToolboxOpen", open => _toolboxOpen = open);
             CreateTrigger<bool>("SetHintsVisible", OnSetHintsVisible);
+            CreateTrigger<bool>("SetToolboxLocked", OnSetToolboxLocked);
         }
 
         private void OnSetHintsVisible(bool visible)
@@ -49,12 +50,20 @@ namespace TrafficLanesMarkings.Systems.UI
             Mod.Settings.Apply();
         }
 
+        private void OnSetToolboxLocked(bool locked)
+        {
+            if (Mod.Settings == null) return;
+            Mod.Settings.ToolboxLocked = locked;
+            Mod.Settings.Apply();
+        }
+
         private static UiOptionsVM BuildUiOptions()
         {
             var settings = Mod.Settings;
             return new UiOptionsVM
             {
                 hintsVisible = settings == null || settings.HintsVisible,
+                toolboxLocked = settings != null && settings.ToolboxLocked,
                 overlayOpacity = settings == null ? 1f : math.clamp(settings.OverlayOpacity / 100f, 0.1f, 1f),
             };
         }
@@ -66,6 +75,7 @@ namespace TrafficLanesMarkings.Systems.UI
             var vm = BuildUiOptions();
             var h = Fnv1a.Create();
             h.Add(vm.hintsVisible);
+            h.Add(vm.toolboxLocked);
             h.Add(vm.overlayOpacity);
             if (h.Value == _lastOptionsHash) return;
             _lastOptionsHash = h.Value;

@@ -170,11 +170,12 @@ namespace TrafficLanesMarkings.Systems.UI
         public string message = "";
     }
 
-    /// <summary>Settings the UI reads: whether the hints panel is shown, and the opacity of
-    /// world icons in (0, 1].</summary>
+    /// <summary>Settings the UI reads: whether the hints panel is shown, whether the tool box is
+    /// locked in place, and the opacity of world icons in (0, 1].</summary>
     public class UiOptionsVM
     {
         public bool hintsVisible = true;
+        public bool toolboxLocked = false;
         public float overlayOpacity = 1f;
     }
 

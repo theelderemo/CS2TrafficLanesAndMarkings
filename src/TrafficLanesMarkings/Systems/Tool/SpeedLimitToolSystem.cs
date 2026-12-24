@@ -339,7 +339,7 @@ namespace TrafficLanesMarkings.Systems.Tool
             float2 right = math.normalizesafe(new float2(tangent.z, -tangent.x));
             for (int i = 0; i < _lanes.Count; i++)
             {
-                float offset = (i - (_lanes.Count - 1) * 0.5f) * kLaneSlot;
+                float offset = (i - (_lanes.Count - 1) * 0.5f) * kLaneSlot * WorldIconMetrics.SizeFactor;
                 _laneItems.Add(new Item
                 {
                     edge = edge,

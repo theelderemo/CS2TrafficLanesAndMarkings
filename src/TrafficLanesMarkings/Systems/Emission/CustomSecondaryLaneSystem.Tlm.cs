@@ -137,33 +137,16 @@ public partial class CustomSecondaryLaneSystem
 		}
 
 		/// <summary>True when <paramref name="lane"/> is a crosswalk of the node and the road it
-		/// crosses is set to hide its crosswalk paint. A crosswalk can be split into pieces at
-		/// medians, so it is matched to a road by where it is: the road whose node-side cap is
-		/// nearest to the piece's middle.</summary>
+		/// crosses is set to hide its crosswalk paint. Which road that is, and the setting, come
+		/// from <see cref="CrosswalkPaint"/>, which CrosswalkPaintSystem uses too.</summary>
 		private bool TlmHideCrosswalk(Entity node, Entity lane)
 		{
 			if (!m_MarkingApproaches.TryGetBuffer(node, out var approaches) || approaches.Length == 0) return false;
 			if (!m_PedestrianLaneData.TryGetComponent(lane, out var pedestrian) || (pedestrian.m_Flags & PedestrianLaneFlags.Crosswalk) == 0) return false;
 			if (!m_ConnectedEdges.TryGetBuffer(node, out var connected)) return false;
 			float2 middle = MathUtils.Position(m_CurveData[lane].m_Bezier, 0.5f).xz;
-
-			Entity nearest = Entity.Null;
-			float best = float.MaxValue;
-			for (int i = 0; i < connected.Length; i++)
-			{
-				Entity edge = connected[i].m_Edge;
-				if (!m_EdgeData.TryGetComponent(edge, out Edge ends) || !m_EdgeGeometryData.TryGetComponent(edge, out var geometry)) continue;
-				Line2.Segment cap;
-				if (ends.m_Start == node) cap = new Line2.Segment(geometry.m_Start.m_Left.a.xz, geometry.m_Start.m_Right.a.xz);
-				else if (ends.m_End == node) cap = new Line2.Segment(geometry.m_End.m_Left.d.xz, geometry.m_End.m_Right.d.xz);
-				else continue;
-				float distance = MathUtils.Distance(cap, middle, out _);
-				if (distance < best) { best = distance; nearest = edge; }
-			}
-			if (nearest == Entity.Null) return false;
-			for (int i = 0; i < approaches.Length; i++)
-				if (approaches[i].edge == nearest) return (approaches[i].flags & MarkingApproachFlags.HideCrosswalkPaint) != 0;
-			return false;
+			Entity crossed = CrosswalkPaint.CrossedRoad(node, middle, connected, ref m_EdgeData, ref m_EdgeGeometryData);
+			return CrosswalkPaint.IsHidden(approaches, crossed);
 		}
 	}
 }

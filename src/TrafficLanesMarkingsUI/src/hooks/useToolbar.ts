@@ -39,10 +39,11 @@ export interface ToolHintVM {
   message: string;
 }
 
-// Settings the UI reads (UiOptionsVM): whether the hints panel is shown, and the opacity
-// of the world icons in (0, 1].
+// Settings the UI reads (UiOptionsVM): whether the hints panel is shown, whether the tool
+// box is locked in place, and the opacity of the world icons in (0, 1].
 export interface UiOptionsVM {
   hintsVisible: boolean;
+  toolboxLocked: boolean;
   overlayOpacity: number;
 }
 
@@ -63,7 +64,7 @@ export const ADJUST_ROADS_TOOL_KEY = "adjustRoads";
 const EMPTY: ToolbarVM = { tools: [], toolboxTick: 0 };
 const DEFAULT_LAYOUT: ToolboxLayoutVM = { x: -1, y: -1, w: 0, h: 0 };
 const NO_HINT: ToolHintVM = { tool: "", hint: "", message: "" };
-export const DEFAULT_UI_OPTIONS: UiOptionsVM = { hintsVisible: true, overlayOpacity: 1 };
+export const DEFAULT_UI_OPTIONS: UiOptionsVM = { hintsVisible: true, toolboxLocked: false, overlayOpacity: 1 };
 
 const TOOLBAR_BINDING = bindValue<ToolbarVM>(BINDING_GROUP, "GetToolbar", EMPTY);
 const LAYOUT_BINDING = bindValue<ToolboxLayoutVM>(BINDING_GROUP, "GetToolboxLayout", DEFAULT_LAYOUT);
@@ -251,6 +252,12 @@ export const cmdSetToolboxOpen = (open: boolean) => {
 // Shows or hides the hints panel; saved in the mod settings.
 export const cmdSetHintsVisible = (visible: boolean) => {
   trigger(BINDING_GROUP, "SetHintsVisible", visible);
+};
+
+// Locks or unlocks the tool box (no dragging or resizing while locked); saved in the mod
+// settings.
+export const cmdSetToolboxLocked = (locked: boolean) => {
+  trigger(BINDING_GROUP, "SetToolboxLocked", locked);
 };
 
 // Activates the tool with this key, or closes it when it is already active. Same as the

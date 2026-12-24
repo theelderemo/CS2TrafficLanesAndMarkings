@@ -137,6 +137,17 @@ namespace TrafficLanesMarkings
             updateSystem.UpdateAt<CustomSecondaryLaneSystem>(SystemUpdatePhase.Modification4B);
             log.Info($"CustomSecondaryLaneSystem registered at Modification4B");
 
+            // "Hide crosswalk paint": the game paints a crosswalk with the crosswalk lane's own
+            // mesh, which no marking pass reaches, and does not draw a lane tagged Overridden.
+            // This keeps that tag on the crosswalk lanes of the roads set to hide their paint.
+            // Modification5 is where the game's own Game.Net.OverrideSystem tags covered fences:
+            // the lanes of a rebuilt junction exist and are in its lane list (LaneSystem in 4,
+            // LaneReferencesSystem in 4B), and the tag goes through the same barrier, so the
+            // systems after it see it as they see the game's. Registered after the game's
+            // systems of the phase, so after Game.Net.SearchSystem, whose tree entry it corrects.
+            // Needs nothing of CustomLaneSystem: registered with either lane system.
+            updateSystem.UpdateAt<CrosswalkPaintSystem>(SystemUpdatePhase.Modification5);
+
             // LaneSystem builds every traffic lane, including the connection lanes inside
             // junctions. TLM runs its own copy so that lane connections can be changed there
             // (lane connectors, CustomLaneSystem.Connectors.cs); junctions without connectors

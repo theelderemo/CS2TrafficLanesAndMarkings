@@ -246,7 +246,7 @@ namespace TrafficLanesMarkings.Systems.Tool
                 node = approach.node,
                 edge = approach.edge,
                 rule = rule,
-                position = approach.iconPosition + right * (slot * kIconSpacingM),
+                position = approach.iconPosition + right * (slot * kIconSpacingM * WorldIconMetrics.SizeFactor),
                 icon = icon,
                 id = approach.IconId * 8 + (int)rule,
             };

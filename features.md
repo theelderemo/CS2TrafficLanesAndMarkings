@@ -7,10 +7,12 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
 ### Tool box and interface
 
 - One button in the game's top-left row opens the tool box: a floating window with a button per tool. Drag it by the title bar, resize it by the corner; its place and size are remembered.
+- A lock button next to the `?` in the title bar keeps the tool box where it is: it cannot be moved or resized, and the resize corner is hidden, until you unlock it. The lock is remembered between sessions.
 - Hints panel under the tool buttons: what the mouse and keys do in the active tool's current step, plus a short message when a click is refused. The `?` in the title bar hides it.
 - A rebindable hotkey per tool, and an "activate" button per tool in the options page for when another mod takes the key. `Ctrl+Shift+B` opens and closes the tool box itself, like the button; that key can be changed in the options too.
 - Hover and selection rings on junctions; icons on the map that shrink with distance and disappear far from the camera.
 - Overlay opacity setting for the map icons.
+- Icon size setting for the map icons, from 50 to 150 percent. Bigger icons are easier to click, smaller ones cover less of the road. The clickable area grows and shrinks with the icon, rows of icons spread out or close up with it, and the change shows at once.
 - Persistent overlays (options, off by default): keep a tool's changes visible whenever the tool box is open. Available for Junction Restrictions, Lane Connectors, Priority Signs, Speed Limits, Parking Restrictions, Vehicle Restrictions, and manual and timed traffic lights.
 - Right-click steps back or closes a tool without reacting to a camera drag; `Esc` does the same.
 
@@ -172,7 +174,7 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
   - Area fills over a polygon you outline: junction box, white or yellow hatching, green bike lane, red bus lane, concrete, grass, sand, pavement, tiles, asphalt patch.
   - Stripes, grid and chevron fills, painted with any line style, at an angle (against the area's longest edge) and spacing you set in the area's row.
   - Hide the game's markings per junction; reset a junction.
-  - Hide the crosswalk paint across one road of a junction while people still cross there: the eye button per road under "Roads at this junction"; hovering a row shows the road on the map.
+  - Hide the crosswalk paint across one road of a junction while people still cross there: the eye button per road under "Roads at this junction"; hovering a row shows the road on the map. It also works on a crosswalk split by a median. Switch it off, or use Reset all markings, before you remove the mod: otherwise the stripes stay hidden until that road is rebuilt.
   - Pin favourite styles to the top of the style lists.
   - Keys: `Y` next line style, `A` area mode, `U` next fill.
 - Markings along a road: in the marking editor, click a road instead of a junction. From a selected junction, click a road further out to switch to it.
@@ -233,45 +235,39 @@ Everything TLM does today, in detail, and what is planned. The [README](README.m
 
 Roughly in the order it will be worked on. The aim is one mod for what took a handful of separate mods in the first game; each group names the mod its features are known from.
 
-1. **First-run help and interface** (Traffic Manager: President Edition)
-   - A short guide the first time you open each tool, with an off switch.
-   - An icon size setting for the map icons.
-   - Tooltips and hints that show your own key bindings.
-   - Lock the tool box position; interface scale; window transparency.
-   - A persistent-overlay switch for every tool.
-2. **Crosswalk styles** (Intersection Marking Tool)
+1. **Crosswalk styles** (Intersection Marking Tool)
    - Zebra, double zebra, ladder, parallel lines, solid, chess board.
-3. **Highway driving, part one** (Traffic Manager: President Edition)
+2. **Highway driving, part one** (Traffic Manager: President Edition)
    - Less lane swapping on highways.
    - Vehicles move over for their exit a few junctions early.
    - Highway lane rules.
-4. **Middle turn lanes**
+3. **Middle turn lanes**
    - A centre lane shared by both directions for turning.
-5. **Underground view in every tool** (Traffic Manager: President Edition)
+4. **Underground view in every tool** (Traffic Manager: President Edition)
    - Tunnels and metro in every tool, as Speed Limits has today.
-6. **Lane Connectors for tracks** (Traffic Manager: President Edition)
+5. **Lane Connectors for tracks** (Traffic Manager: President Edition)
    - Tram, train and metro tracks.
-7. **Traffic lights** (Traffic Manager: President Edition)
+6. **Traffic lights** (Traffic Manager: President Edition)
    - Pedestrian lights that follow the vehicle lights by themselves.
    - Separate signals for bus and tram lanes.
    - More ways for a step to end early, with a sensitivity setting.
    - Merging junction groups, and protecting timed junctions from losing their lights by accident.
    - Manual and timed lights on level crossings.
    - A separate light per turn on the signal posts.
-8. **City tools** (Traffic Manager: President Edition)
+7. **City tools** (Traffic Manager: President Edition)
    - Toggle Despawn, despawn by vehicle type, reset stuck vehicles.
    - A notice when rules are dropped because a road changed.
    - Export and import to a file you choose, and into another city.
    - Defaults applied to every new city.
-9. **Roundabout Builder** (Roundabout Builder)
+8. **Roundabout Builder** (Roundabout Builder)
    - Click any junction and drag a radius from 12 m to 80 m.
    - One click builds a real multi-lane roundabout and joins the roads to it.
    - It comes finished: lane connectors that carry each lane round to its exit, yield signs on the entries, no crossings over the ring, and a painted brick or chevron centre apron.
-10. **Routes and roundabouts**
-    - Roundabouts: dedicated exit lanes, parking bans on the roads leading in, half-open rings, and roundabout rules where a high-priority route meets a ring.
-    - Adjust Roads: drag the ends of the route, pin it to a road, rename the street from the window.
-    - City-wide policies for high-priority roads and roundabouts.
-11. **Marking editor, round two** (Intersection Marking Tool)
+9. **Routes and roundabouts**
+   - Roundabouts: dedicated exit lanes, parking bans on the roads leading in, half-open rings, and roundabout rules where a high-priority route meets a ring.
+   - Adjust Roads: drag the ends of the route, pin it to a road, rename the street from the window.
+   - City-wide policies for high-priority roads and roundabouts.
+10. **Marking editor, round two** (Intersection Marking Tool)
     - Drag anchor dots with the mouse; fills that survive Move It.
     - Painted arrows for merging lanes and added U-turns.
     - More line styles, and colour and width per line.
@@ -279,29 +275,34 @@ Roughly in the order it will be worked on. The aim is one mod for what took a ha
     - Props, trees or bollards placed along a line or a road.
     - Raised, kerbed islands.
     - Automatic marking options that apply without a restart.
-12. **Network editing: nodes and connections** (Network Multitool)
+11. **Network editing: nodes and connections** (Network Multitool)
     - Add a node, remove a node, intersect two roads that cross.
     - Parallel roads.
     - Curves, loops and connections between roads.
-13. **Network editing: arranging** (Network Multitool)
+12. **Network editing: arranging** (Network Multitool)
     - Even out the slope across nodes; arrange nodes in a line or in a circle.
     - Join two nodes into one; split a node.
     - Flip a road's direction, including asymmetric roads.
     - Unlock roads, including those that belong to buildings.
-14. **Junction shaping** (Node Controller)
+13. **Junction shaping** (Node Controller)
     - Change a node's type and shape.
     - Per road end: offset, shift, rotation, twist, slope and stretch.
     - Sloped junctions; aligning roads with each other.
-15. **Driving behaviour, part two** (Traffic Manager: President Edition)
+14. **Driving behaviour, part two** (Traffic Manager: President Edition)
     - Heavy vehicles prefer the outer lanes.
     - Emergency vehicles on a call ignore lane connectors.
     - Reckless drivers, individual driving styles, stronger effects of road condition.
     - Vehicle Restrictions: a "discouraged" setting between allowed and banned, and restrictions for bicycles.
-16. **Road dressing**, on any road or route, without a new road asset (Network Skins)
+15. **Road dressing**, on any road or route, without a new road asset (Network Skins)
     - Streetlight model, side (left, right, both, median, none) and exact spacing in metres.
     - Bridge pillars: swap the model, nudge or delete single pillars.
     - Guardrail, sound barrier or fence per side.
     - Hide overhead tram and train wires.
+16. **First-run help and interface** (Traffic Manager: President Edition)
+    - A short guide the first time you open each tool, with an off switch.
+    - Tooltips and hints that show your own key bindings.
+    - Interface scale; window transparency.
+    - A persistent-overlay switch for every tool.
 17. **Later**
     - Info views for parking and transit access.
     - Signals at train and metro junctions.

@@ -142,10 +142,12 @@ namespace TrafficLanesMarkings.Systems.Tool
             float3 middle = MathUtils.Position(bezier, 0.5f);
             float3 along = math.normalizesafe(new float3(MathUtils.Tangent(bezier, 0.5f).x, 0f, MathUtils.Tangent(bezier, 0.5f).z));
             float3 right = new float3(along.z, 0f, -along.x);
+            // Slot pitch follows the player's icon size, so bigger icons do not overlap.
+            float slot = kIconSlot * WorldIconMetrics.SizeFactor;
             var kinds = VehicleRestrictionUtils.Kinds;
             for (int g = 0; g < _groups.Count; g++)
             {
-                float3 row = middle + right * ((g - (_groups.Count - 1) * 0.5f) * kIconSlot);
+                float3 row = middle + right * ((g - (_groups.Count - 1) * 0.5f) * slot);
                 for (int k = 0; k < kinds.Length; k++)
                 {
                     _items.Add(new Item
@@ -153,7 +155,7 @@ namespace TrafficLanesMarkings.Systems.Tool
                         lane = _groups[g].index,
                         kind = kinds[k],
                         banned = (_groups[g].banned & kinds[k]) != 0,
-                        position = row + along * ((k - (kinds.Length - 1) * 0.5f) * kIconSlot),
+                        position = row + along * ((k - (kinds.Length - 1) * 0.5f) * slot),
                         lanePosition = _groups[g].position,
                     });
                 }

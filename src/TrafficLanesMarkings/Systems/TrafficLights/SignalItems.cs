@@ -72,7 +72,7 @@ namespace TrafficLanesMarkings.Systems.Signals
                 {
                     var movement = order[k];
                     if ((approach.movements & movement) == 0) continue;
-                    float offset = (place - (count - 1) * 0.5f) * kSpacingM;
+                    float offset = (place - (count - 1) * 0.5f) * kSpacingM * WorldIconMetrics.SizeFactor;
                     place++;
                     items.Add(new SignalItem
                     {

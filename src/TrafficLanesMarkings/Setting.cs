@@ -422,7 +422,7 @@ namespace TrafficLanesMarkings
             }
         }
 
-        // The tool box itself, first in the group.
+        // The tool box itself, first of the key rows.
         [SettingsUISection(kSection, kKeybindGroup)]
         [SettingsUIKeyboardBinding(BindingKeyboard.B, ToggleToolbox, ctrl: true, shift: true)]
         public ProxyBinding ToggleToolboxBinding { get; set; }
@@ -561,6 +561,11 @@ namespace TrafficLanesMarkings
         [SettingsUIHidden]
         public bool HintsVisible { get; set; } = true;
 
+        // Whether the tool box is locked in place: no dragging or resizing. Toggled by the lock
+        // button on the box (SetToolboxLocked trigger in TLMUISystem.Overlay.cs).
+        [SettingsUIHidden]
+        public bool ToolboxLocked { get; set; } = false;
+
         // Way back from TLM's copy of the game's LaneSystem (Systems/Lanes/CustomLaneSystem.cs):
         // true leaves the vanilla system running and switches TLM's lane tools off. Hidden from
         // the options screen; to enable, set "UseVanillaLaneSystem": true in
@@ -610,6 +615,7 @@ namespace TrafficLanesMarkings
             TimedLightsLayout = "";
             AdjustRoadsLayout = "";
             HintsVisible = true;
+            ToolboxLocked = false;
             OverlayOpacity = 90;
             IconSize = 100;
             PersistentJunctionRestrictions = false;

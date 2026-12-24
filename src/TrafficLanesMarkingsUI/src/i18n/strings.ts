@@ -34,6 +34,8 @@ const enUS = {
   "toolbox.close.tooltip":          "Close the tool box",
   "toolbox.hints.show.tooltip":     "Show hints for the active tool",
   "toolbox.hints.hide.tooltip":     "Hide the hints",
+  "toolbox.lock.tooltip":           "Lock the tool box in place",
+  "toolbox.unlock.tooltip":         "Unlock the tool box so it can be moved and resized",
   "toolbar.city.tooltip":           "City settings: policies, feature switches and maintenance for this city",
 
   // City window (mods/city-window.tsx)
