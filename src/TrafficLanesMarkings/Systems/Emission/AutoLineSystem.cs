@@ -12,6 +12,7 @@ using Unity.Collections;
 using Unity.Entities;
 using TrafficLanesMarkings.Components;
 using TrafficLanesMarkings.Systems.City;
+using TrafficLanesMarkings.Systems.Lanes;
 using TrafficLanesMarkings.Systems.Prefabs;
 using TrafficLanesMarkings.Utilities;
 using OutsideConnection = Game.Net.OutsideConnection;
@@ -32,6 +33,9 @@ namespace TrafficLanesMarkings.Systems.Emission
     /// (AutoLineListSystem), what the roads are painted with is not known, and nothing is done until
     /// TLM's pass paints again.
     ///
+    /// In a city whose roads are still to be repaired (RoadJointRepairSystem) the pass takes every
+    /// road instead and does that as well, so the city is gone over once.
+    ///
     /// Modification1, so what is tagged is painted in the same frame.
     /// </summary>
     public partial class AutoLineSystem : GameSystemBase
@@ -47,6 +51,7 @@ namespace TrafficLanesMarkings.Systems.Emission
         private PrefabSystem _prefabSystem;
         private EdgeLineCloneSystem _edgeLines;
         private ParkingLineCloneSystem _parkingLines;
+        private RoadJointRepairSystem _roadRepair;
         private EntityQuery _roadQuery;
 
         // The city has finished loading: its roads may be painted again.
@@ -59,6 +64,8 @@ namespace TrafficLanesMarkings.Systems.Emission
         private readonly List<Entity> _roads = new List<Entity>();
         private int _cursor;
         private int _painted;
+        // The pass does the roads for RoadJointRepairSystem: all of them.
+        private bool _repairs;
 
         protected override void OnCreate()
         {
@@ -68,6 +75,7 @@ namespace TrafficLanesMarkings.Systems.Emission
             _prefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
             _edgeLines = World.GetOrCreateSystemManaged<EdgeLineCloneSystem>();
             _parkingLines = World.GetOrCreateSystemManaged<ParkingLineCloneSystem>();
+            _roadRepair = World.GetOrCreateSystemManaged<RoadJointRepairSystem>();
             _roadQuery = GetEntityQuery(new EntityQueryDesc
             {
                 All = new[] { ComponentType.ReadOnly<SubLane>() },
@@ -90,10 +98,12 @@ namespace TrafficLanesMarkings.Systems.Emission
             _ready = true;
         }
 
-        private void Stop()
+        private void Stop(bool done = false)
         {
             _running = false;
             _roads.Clear();
+            if (_repairs) _roadRepair.GiveBack(done);
+            _repairs = false;
         }
 
         protected override void OnUpdate()
@@ -144,8 +154,12 @@ namespace TrafficLanesMarkings.Systems.Emission
 
             _target = now;
             _roads.Clear();
-            using (var roads = _roadQuery.ToEntityArray(Allocator.Temp))
+            _repairs = _roadRepair.TakeOver(city, _roads);
+            if (!_repairs)
+            {
+                using var roads = _roadQuery.ToEntityArray(Allocator.Temp);
                 for (int i = 0; i < roads.Length; i++) _roads.Add(roads[i]);
+            }
             _cursor = 0;
             _painted = 0;
             _running = true;
@@ -161,7 +175,7 @@ namespace TrafficLanesMarkings.Systems.Emission
             while (_cursor < end && left > 0)
             {
                 Entity road = _roads[_cursor++];
-                if (!EntityManager.Exists(road) || EntityManager.HasComponent<Deleted>(road) || !HasLane(road)) continue;
+                if (!EntityManager.Exists(road) || EntityManager.HasComponent<Deleted>(road) || (!_repairs && !HasLane(road))) continue;
                 EntityManager.MarkUpdated(road);
                 _painted++;
                 left--;
@@ -169,7 +183,7 @@ namespace TrafficLanesMarkings.Systems.Emission
             if (_cursor < _roads.Count) return;
             SetPainted(city, _target);
             log.Info($"automatic lines: {_painted} roads and junctions painted again");
-            Stop();
+            Stop(done: true);
         }
 
         private bool HasLane(Entity road)

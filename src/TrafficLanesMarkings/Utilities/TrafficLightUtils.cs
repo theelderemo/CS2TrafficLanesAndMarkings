@@ -306,10 +306,10 @@ namespace TrafficLanesMarkings.Utilities
             return changed;
         }
 
-        /// <summary>Tags the node, the edges that start or end at it, and those edges' far
-        /// nodes as Updated. The node's composition lives on its edges
-        /// (<see cref="Composition"/>), so they have to be re-selected too; the far nodes are
-        /// included so that no edge is rebuilt with one stale end.</summary>
+        /// <summary>Tags the node and the edges that start or end at it as Updated, and with each
+        /// edge its far node (<see cref="EntityManagerExtensions.MarkUpdated"/>). The node's
+        /// composition lives on its edges (<see cref="Composition"/>), so they have to be
+        /// re-selected too.</summary>
         public static void MarkJunctionUpdated(EntityManager em, Entity node)
         {
             // Adding a component moves entities between chunks and invalidates the buffer
@@ -323,7 +323,6 @@ namespace TrafficLanesMarkings.Utilities
                 var ends = em.GetComponentData<Edge>(edge);
                 if (ends.m_Start != node && ends.m_End != node) continue;
                 toMark.Add(edge);
-                toMark.Add(ends.m_Start == node ? ends.m_End : ends.m_Start);
             }
             for (int i = 0; i < toMark.Count; i++)
             {

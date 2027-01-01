@@ -483,6 +483,11 @@ namespace TrafficLanesMarkings
             // the markings.
             updateSystem.UpdateAt<AutoLineListSystem>(SystemUpdatePhase.Modification1);
             updateSystem.UpdateAt<AutoLineSystem>(SystemUpdatePhase.Modification1);
+            // Once per city: joins the roads again that earlier versions took apart for path-finding,
+            // and has lines that found no way because of it planned again. Whoever builds the lanes
+            // or paints the markings. After AutoLineSystem, whose pass does the roads for it where
+            // both are due.
+            updateSystem.UpdateAt<RoadJointRepairSystem>(SystemUpdatePhase.Modification1);
             // Traffic lights the player removed, and the "automatically add traffic lights"
             // policy: writes the game's "no lights" flag on junctions being rebuilt, right
             // before the game system that reads it. That needs the two-type registration.

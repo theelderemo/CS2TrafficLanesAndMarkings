@@ -172,7 +172,7 @@ These mods either inspired, or helped shape TLM:
 	<!--Link to the forum post where the mod can be discussed-->
 	<ForumLink Value="" />
 	<!--Version of the mod-->
-	<ModVersion Value="2.0.0" />
+	<ModVersion Value="2.0.1" />
 	<!--Recommended version of the base game to use the mod-->
 	<GameVersion Value="1.7.*" />
 	<!--Dependency for the mod, can be set multiple times.
@@ -181,27 +181,9 @@ These mods either inspired, or helped shape TLM:
 	<RequiredDLC Value="" />
 	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 	<ChangeLog>
-# 2.0.0
+# 2.0.1
 
-The big one. TLM now also does what Network Multitool, Node Controller, Roundabout Builder and Network Skins did in the first game.
-
-- **No other mod needed.** TLM draws its own lines, fills and crosswalks. The three marking packs are no longer required, and your markings stay.
-- **New look.** Every window uses the game's own style. Also new: a short guide per tool, your own keys in the hints, window transparency, interface scale, underground view in every tool, and an eye button per tool that keeps its changes visible.
-- **Edit network**: connect roads with a curve or a loop, parallel roads, intersect, even slope, line, circle, join and split nodes, flip a road, unlock a building's roads.
-- **Roundabout builder**: drag a size on a junction and get a finished roundabout.
-- **Junction shape**: set back, shift, turn, slope, widen or tilt each road; flat or sloped junctions; node types.
-- **Roads with a middle turn lane**: seven new roads in the road menu.
-- **Road dressing**: streetlights, bridge pillars, guardrails, fences, sound barriers and overhead wires.
-- **Road signs** that put themselves up, American or European: highway exits and street names.
-- **Traffic lights**: automatic pedestrian lights, more ways for a step to end, merging groups, bus and tram lights, level crossings, a light per turn, arrows on the lights. Train Signals for train and metro junctions.
-- **Lanes and bans**: lane connectors for tram, train and metro tracks, bicycles in Vehicle Restrictions, "discouraged" for cars and trucks, private streets, a rule for driving into a blocked junction.
-- **Driving**: highway lane rules, heavy vehicles in the outer lanes, driving styles, reckless drivers, emergency vehicles. Driving styles and three highway policies are on by default, also in the cities you already have: see City settings, Policies.
-- **Adjust Roads**: drag the ends of a route, pin routes, rename the street. City policies for roundabouts and high priority roads.
-- **City**: despawn controls, reset stuck vehicles, one export and import file for everything and into any city, the same settings for every new city, info views for parking and transit access.
-- **Marking editor**: colour and width per line, more line styles, crosswalk styles, symbols and text, props, trees, decals and fences along a line, raised islands, dots you drag with the mouse. Automatic marking options apply without a restart.
-- **When roads change**: more of your settings survive, and the "Road changed" notification lists everything that goes.
-- **Other mods**: you choose who builds the lanes, runs the lights and shapes the junctions next to Traffic, traffic light mods and Node Controller.
-- **Fixed**: the automatic yellow left line and the white edge line no longer run through junctions.
+- **Fixed**: after the update to 2.0.0 some bus and tram lines could lose their route and turn arrows could disappear from roads. Affected cities are repaired once after loading; you do not have to rebuild any roads.
 	</ChangeLog>
 	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 	<ExternalLink Type="github" Url="https://github.com/theelderemo/CS2TrafficLanesAndMarkings" />
