@@ -94,6 +94,7 @@ namespace TrafficLanesMarkings
             Settings.RegisterKeyBindings();
             Settings.RegisterInOptionsUI();
             GameManager.instance.localizationManager.AddSource("en-US", new LocaleEN(Settings));
+            GameManager.instance.localizationManager.AddSource("es-ES", new LocaleES(Settings));
             AssetDatabase.global.LoadSettings(nameof(TrafficLanesMarkings), Settings, settingDefaults);
             Settings.TakeOverOldValues();
             // A decode failure silently falls back to SetDefaults(), so log what the load actually
